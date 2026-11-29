@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fotos vom Polterabend · Alina + Gino</title>
+<meta property="og:title" content="Die Fotos vom Polterabend">
+<meta property="og:description" content="Alle Bilder der Einwegkamera vom 15. Mai 2027.">
+<meta property="og:image" content="https://gskmedia.github.io/polterabend/einladung.png">
+<meta name="theme-color" content="#1f1e1c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  :root{--gold:#d2b77a;--ink:#1f1e1c;--paper:#f5f2ec;--soft:#bdb5a6}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Josefin Sans",system-ui,sans-serif;font-weight:300;font-size:17px;line-height:1.6;color:var(--paper);background:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh}
+  ::selection{background:var(--gold);color:var(--ink)}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  [hidden]{display:none!important}
+  header{text-align:center;padding:clamp(48px,10vw,84px) 20px clamp(28px,6vw,44px)}
+  .script{font-family:"Great Vibes",cursive;font-weight:400;color:var(--gold);line-height:1.1}
+  h1{font-size:clamp(48px,12vw,76px)}
+  .unter{letter-spacing:.2em;text-transform:uppercase;font-size:14px;color:var(--soft);margin-top:6px}
+  main{max-width:1200px;margin:0 auto;padding:0 clamp(14px,4vw,32px) 70px}
+
+  .entwickeln{max-width:30em;margin:0 auto;text-align:center;color:#d8d2c6}
+  .entwickeln svg{width:72px;height:72px;color:var(--gold);margin:0 auto 18px;display:block}
+  @media (prefers-reduced-motion:no-preference){.entwickeln svg .rolle{animation:dreh 6s linear infinite;transform-origin:36px 36px}}
+  @keyframes dreh{to{transform:rotate(360deg)}}
+  .entwickeln p{margin-bottom:10px}
+
+  .leiste{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 22px;border:1px solid var(--paper);border-radius:999px;color:var(--paper);background:transparent;font:inherit;font-size:14px;font-weight:400;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background-color .2s,color .2s}
+  .btn:hover{background:var(--paper);color:var(--ink)}
+  .anzahl{text-align:center;color:var(--soft);font-size:15px;margin:-12px 0 24px}
+
+  .raster{columns:4 240px;column-gap:16px}
+  .bild{break-inside:avoid;margin-bottom:16px;background:#f7f3ea;padding:9px 9px 12px;border-radius:2px;box-shadow:0 12px 30px -16px rgba(0,0,0,.8);cursor:zoom-in;border:0;display:block;width:100%;text-align:left;font:inherit;color:#3d3a35}
+  .bild img{display:block;width:100%;height:auto;background:#d9d3c7;min-height:120px}
+  .bild span{display:block;font-size:14px;margin-top:8px}
+
+  dialog{border:0;background:transparent;max-width:96vw;max-height:96vh;margin:auto;padding:0;color:var(--paper)}
+  dialog::backdrop{background:rgba(15,14,13,.92)}
+  dialog img{display:block;max-width:92vw;max-height:80vh;margin:0 auto;box-shadow:0 20px 60px -20px #000}
+  .gross-fuss{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .gross-fuss .wer{min-width:12em;text-align:center}
+  .rund{width:48px;height:48px;border-radius:50%;border:1px solid var(--soft);background:transparent;color:var(--paper);cursor:pointer;display:inline-grid;place-items:center}
+  .rund:hover{background:rgba(255,255,255,.12)}
+  .rund svg{width:20px;height:20px}
+  footer{text-align:center;color:var(--soft);padding:20px 20px 50px;font-size:15px}
+  footer a{color:var(--gold)}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="script">Unsere Polterbilder</h1>
+  <div class="unter">Alina + Gino · 15. Mai 2027</div>
+</header>
+
+<main>
+  <section class="entwickeln" id="entwickeln" hidden>
+    <svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <g class="rolle"><circle cx="36" cy="36" r="30"/><circle cx="36" cy="36" r="9"/>
+      <circle cx="36" cy="16" r="5"/><circle cx="36" cy="56" r="5"/><circle cx="16" cy="36" r="5"/><circle cx="56" cy="36" r="5"/></g>
+    </svg>
+    <p><b>Die Bilder werden gerade entwickelt.</b></p>
+    <p>Sobald alle Filme aus der Einwegkamera da sind, findet ihr hier jedes Foto vom Abend. Schaut einfach in ein paar Tagen nochmal vorbei.</p>
+  </section>
+
+  <p class="entwickeln" id="fehler" hidden>Die Bilder lassen sich gerade nicht laden. Bitte versucht es später nochmal.</p>
+
+  <section id="fotos" hidden>
+    <div class="leiste">
+      <a class="btn" id="ordner" target="_blank" rel="noopener">Alle herunterladen</a>
+    </div>
+    <p class="anzahl" id="anzahl"></p>
+    <div class="raster" id="raster"></div>
+  </section>
+</main>
+
+<dialog id="gross" aria-label="Foto in groß">
+  <img id="gross-bild" alt="">
+  <div class="gross-fuss">
+    <button class="rund" id="zurueck" type="button" aria-label="Vorheriges Foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span class="wer" id="gross-wer"></span>
+    <button class="rund" id="weiter" type="button" aria-label="Nächstes Foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <a class="btn" id="laden" rel="noopener">Herunterladen</a>
+    <button class="rund" id="schliessen" type="button" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+</dialog>
+
+<footer>Zurück zur <a href="./">Einladung</a></footer>
+
+<script src="config.js"></script>
+<script>
+(async function(){
+  const C = window.POLTER_CONFIG;
+  const $ = s => document.querySelector(s);
+  const bildUrl = (id, w) => "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w" + w;
+  const ladeUrl = id => "https://drive.google.com/uc?export=download&id=" + encodeURIComponent(id);
+  let fotos = [], pos = 0;
+
+  let j;
+  try{
+    if(!C.SCRIPT_URL) j = { ok:true, frei:false, fotos:[] };
+    else j = await (await fetch(C.SCRIPT_URL + "?galerie=1&t=" + Date.now())).json();
+  }catch(e){ $("#fehler").hidden = false; return; }
+  if(!j.ok){ $("#fehler").hidden = false; return; }
+  if(!j.frei || !j.fotos.length){ $("#entwickeln").hidden = false; return; }
+
+  fotos = j.fotos;
+  $("#fotos").hidden = false;
+  if(j.ordner && /^https:\/\//.test(j.ordner)) $("#ordner").href = j.ordner; else $("#ordner").hidden = true;
+  $("#anzahl").textContent = fotos.length + (fotos.length === 1 ? " Foto" : " Fotos") + " von " + new Set(fotos.map(f => f.name)).size + " Kameras";
+
+  const raster = $("#raster");
+  fotos.forEach((f, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "bild";
+    const img = document.createElement("img"); img.loading = i < 12 ? "eager" : "lazy"; img.src = bildUrl(f.datei, 600); img.alt = "Foto von " + f.name;
+    const s = document.createElement("span"); s.textContent = f.name;
+    b.append(img, s); b.addEventListener("click", () => zeigen(i));
+    raster.appendChild(b);
+  });
+
+  const dlg = $("#gross");
+  function zeigen(i){
+    pos = (i + fotos.length) % fotos.length; const f = fotos[pos];
+    $("#gross-bild").src = bildUrl(f.datei, 1600); $("#gross-bild").alt = "Foto von " + f.name;
+    $("#gross-wer").textContent = f.name + " · " + (pos + 1) + " von " + fotos.length;
+    $("#laden").href = ladeUrl(f.datei);
+    if(!dlg.open) dlg.showModal();
+  }
+  $("#zurueck").addEventListener("click", () => zeigen(pos - 1));
+  $("#weiter").addEventListener("click", () => zeigen(pos + 1));
+  $("#schliessen").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", e => { if(e.target === dlg) dlg.close(); });
+  document.addEventListener("keydown", e => { if(!dlg.open) return; if(e.key === "ArrowLeft") zeigen(pos - 1); if(e.key === "ArrowRight") zeigen(pos + 1); });
+})();
+</script>
+</body>
+</html>

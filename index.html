@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Polterabend · Alina + Gino</title>
 <meta name="description" content="Samstag, 15. Mai 2027 ab 18:00 Uhr · Münsterstr. 99, Münster. Hier könnt ihr zu- oder absagen und euch fürs Buffet oder zum Zapfen eintragen.">
-<!-- Für die WhatsApp-Vorschau: nach dem Hochladen die volle Adresse eintragen, z. B. https://DEINNAME.github.io/polterabend/einladung.png -->
 <meta property="og:title" content="Polterabend · Alina + Gino">
 <meta property="og:description" content="15. Mai 2027 ab 18:00 Uhr · Bitte meldet euch hier an.">
 <meta property="og:image" content="https://gskmedia.github.io/polterabend/einladung.png">
@@ -17,102 +16,187 @@
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@200;300;400;600&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
   :root{
-    /* --gold ist die Akzentfarbe (Schriftzug "Polterabend", Überschriften). Hier ändern, wenn die Farbe feststeht. */
-    --paper:#f5f2ec; --card:#fffdf9; --ink:#2a2a28; --soft:#6d6a64; --line:#d9d3c7;
-    --gold:#a88b4c; --gold-soft:#efe6d2; --ok:#5d7a5a; --no:#9a5b52;
-    --radius:14px;
+    /* --gold ist die Akzentfarbe (Schriftzug "Polterabend" und die großen Schreibschrift-Überschriften).
+       --gold-tief (etwas dunkler) für die Schreibschrift auf dem beigen Grund,
+       --gold-dunkel (deutlich dunkler) für kleine Texte, damit sie gut lesbar bleiben.
+       Wenn die Farbe feststeht: alle drei hier ändern. */
+    --gold:#a88b4c; --gold-tief:#93763d; --gold-dunkel:#7a6232; --gold-soft:#efe6d2;
+    --paper:#f5f2ec; --card:#fffdf9; --ink:#2a2a28; --soft:#66625b; --line:#d9d3c7;
+    --ok:#4f6b4c; --no:#94524a;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{font-family:"Josefin Sans",system-ui,sans-serif;font-weight:300;color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{font-family:"Josefin Sans",system-ui,sans-serif;font-weight:300;font-size:17px;color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased;caret-color:var(--gold-dunkel)}
+  ::selection{background:var(--gold-soft);color:var(--ink)}
   img{display:block;max-width:100%}
+  :focus-visible{outline:2px solid var(--gold-dunkel);outline-offset:3px}
+  [hidden]{display:none!important}
 
-  /* ---------- Hero (wie die Save-the-Date-Karte) ---------- */
+  /* ---------- Karte oben (wie die Save-the-Date-Karte) ---------- */
   .hero{max-width:720px;margin:0 auto;padding:clamp(12px,4vw,32px)}
   .karte{background:var(--card);box-shadow:0 18px 50px -24px rgba(40,35,25,.35);border-radius:4px;overflow:hidden}
-  .foto{position:relative;aspect-ratio:4/3;background:#cfcac1;overflow:hidden}
+  .foto{position:relative;aspect-ratio:4/3;background:#3a3834;overflow:hidden}
   .foto img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.02) brightness(1.02)}
   .foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.28))}
   .ziffern{position:absolute;left:0;right:0;bottom:4%;z-index:1;display:flex;justify-content:space-around;padding:0 6%;
     font-weight:200;color:#fff;font-size:clamp(54px,15vw,112px);line-height:1;letter-spacing:.02em}
-  .karte-text{text-align:center;padding:clamp(26px,6vw,44px) 24px clamp(30px,6vw,48px)}
+  .karte-text{text-align:center;padding:clamp(26px,6vw,44px) 24px clamp(30px,6vw,44px)}
   .namen{font-weight:300;font-size:clamp(30px,8vw,50px);letter-spacing:.08em;text-transform:uppercase}
   .namen-linie{width:min(70%,380px);height:1px;background:var(--ink);margin:10px auto 14px;opacity:.75}
-  .script{font-family:"Great Vibes",cursive;font-weight:400;font-size:clamp(46px,12vw,72px);line-height:1.1;color:var(--gold);margin:6px 0 10px}
+  .script{font-family:"Great Vibes",cursive;font-weight:400;line-height:1.1;color:var(--gold)}
+  h1.script{font-size:clamp(46px,12vw,72px);margin:6px 0 10px}
   .eckdaten{font-size:clamp(15px,4vw,18px);letter-spacing:.14em;text-transform:uppercase;line-height:1.9}
   .eckdaten strong{font-weight:600}
+  .hero-aktion{margin-top:24px}
 
-  /* ---------- Inhalt ---------- */
-  main{max-width:720px;margin:0 auto;padding:0 clamp(12px,4vw,32px) 60px}
-  section{background:var(--card);border-radius:var(--radius);padding:clamp(22px,5vw,36px);margin-top:18px;box-shadow:0 10px 30px -22px rgba(40,35,25,.35)}
-  h2{font-weight:400;font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;text-align:center}
-  h3{font-weight:600;font-size:15px;letter-spacing:.06em;margin:20px 0 8px}
+  /* ---------- Abschnitte ---------- */
+  main{max-width:640px;margin:0 auto;padding:0 clamp(16px,5vw,32px) 40px}
+  .teil{padding:clamp(40px,9vw,64px) 0 0;text-align:center}
+  h2.script{font-size:clamp(38px,10vw,50px);margin-bottom:14px;color:var(--gold-tief)}
+  h3{font-weight:400;font-size:19px;letter-spacing:.14em;text-transform:uppercase;margin:34px 0 6px}
   p{margin-bottom:10px}
-  .intro{text-align:center;font-size:18px}
-  .intro p{max-width:34em;margin:0 auto 12px}
-  .hinweis{display:flex;gap:12px;align-items:flex-start;background:var(--gold-soft);border-radius:10px;padding:14px 16px;font-size:15px;margin-top:16px;text-align:left}
-  .hinweis span{font-size:22px;line-height:1}
+  .text p{max-width:32em;margin:0 auto 12px;font-size:18px}
+  .ornament{display:block;width:120px;height:12px;margin:clamp(40px,9vw,60px) auto 0;color:var(--gold)}
+  .klein{font-size:15px;color:var(--soft)}
 
-  .infos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;text-align:center}
-  .info{border:1px solid var(--line);border-radius:10px;padding:16px 12px}
-  .info small{display:block;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
-  .info b{font-weight:400;font-size:17px}
-  .knoepfe{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
-  .countdown{text-align:center;color:var(--soft);font-size:14px;letter-spacing:.08em;margin-top:14px}
+  .regel{display:flex;gap:16px;align-items:flex-start;text-align:left;max-width:32em;margin:22px auto 0;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:16px}
+  .regel svg{flex:none;width:40px;height:40px;color:var(--gold-dunkel)}
+  .regel b{font-weight:600}
 
-  /* ---------- Formular ---------- */
-  label.feld{display:block;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);margin:18px 0 6px}
-  input[type=text],input[type=number],select,textarea{width:100%;font:inherit;font-weight:400;font-size:17px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;outline:none;transition:border-color .2s}
-  input:focus,select:focus,textarea:focus{border-color:var(--gold)}
-  textarea{min-height:80px;resize:vertical}
+  .adresse{font-size:clamp(22px,6vw,28px);letter-spacing:.06em;line-height:1.4;font-weight:300}
+  .adresse span{display:block}
+  .adresse span:last-child{font-size:.7em;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);margin-top:4px}
+  .knoepfe{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
+  .countdown{margin-top:26px;color:var(--soft);font-size:15px;letter-spacing:.12em;text-transform:uppercase}
+  .countdown b{display:block;font-weight:200;font-size:clamp(46px,12vw,64px);letter-spacing:.02em;line-height:1.05;color:var(--ink);text-transform:none}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;font:inherit;font-weight:400;font-size:14px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;color:var(--ink);background:transparent;border:1px solid var(--ink);border-radius:999px;padding:12px 24px;cursor:pointer;transition:background-color .2s,color .2s,transform .15s}
+  .btn:hover{background:var(--ink);color:#fff}
+  .btn:active{transform:translateY(1px)}
+  .btn.dunkel{background:var(--ink);color:#fff}
+  .btn.dunkel:hover{background:#000}
+  .btn.breit{width:100%;margin-top:30px;padding:16px}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .plus{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:10px;font:inherit;font-weight:400;font-size:16px;color:var(--gold-dunkel);background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+  .plus:hover{color:var(--ink)}
+
+  /* ---------- Antwortkarte (Formular) ---------- */
+  .antwortkarte{position:relative;background:var(--card);border-radius:4px;box-shadow:0 18px 50px -24px rgba(40,35,25,.35);padding:clamp(34px,8vw,52px) clamp(24px,7vw,48px);margin-top:clamp(40px,9vw,60px);text-align:left}
+  .antwortkarte::before{content:"";position:absolute;inset:9px;border:1px solid var(--line);border-radius:2px;pointer-events:none}
+  .antwortkarte > *{position:relative}
+  .antwortkarte h2{text-align:center}
+  .frist{text-align:center;color:var(--soft);font-size:16px;margin-bottom:8px}
+  .frist b{font-weight:600;color:var(--ink)}
+
+  fieldset{border:0;min-width:0}
+  .feld{display:block;font-size:14px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:30px 0 8px}
+  legend.feld{margin-top:0;padding-top:30px}
+  .feld .zusatz{text-transform:none;letter-spacing:.02em;font-weight:300}
+  input[type=text],input[type=number],select{width:100%;font:inherit;font-weight:400;font-size:18px;color:var(--ink);background:transparent;border:0;border-bottom:1px solid #a9a296;border-radius:0;padding:10px 2px;outline:none;transition:border-color .2s,box-shadow .2s}
+  input[type=text]::placeholder,textarea::placeholder{color:#736d65;font-weight:300}
+  input[type=text]:focus,input[type=number]:focus,select:focus{border-bottom-color:var(--gold-dunkel);box-shadow:0 1px 0 var(--gold-dunkel)}
+  select{appearance:none;-webkit-appearance:none;padding-right:28px;cursor:pointer;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2366625b' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 4px center}
+  textarea{width:100%;font:inherit;font-weight:400;font-size:17px;color:var(--ink);border:0;outline:none;resize:vertical;min-height:96px;padding:0 2px;line-height:32px;
+    background:repeating-linear-gradient(transparent 0 31px,#cfc8bb 31px 32px);background-attachment:local}
+  textarea:focus{background:repeating-linear-gradient(transparent 0 31px,var(--gold-dunkel) 31px 32px);background-attachment:local}
+  .namen-feld{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-bottom:1px solid #a9a296;padding:4px 0;transition:border-color .2s,box-shadow .2s;cursor:text}
+  .namen-feld:focus-within{border-bottom-color:var(--gold-dunkel);box-shadow:0 1px 0 var(--gold-dunkel)}
+  .namen-feld.ungueltig{border-bottom-color:var(--no)}
+  .namen-chips{display:contents}
+  .namen-feld input[type=text]{flex:1;min-width:150px;width:auto;border:0;box-shadow:none!important;padding:8px 2px}
+  .name-chip{display:inline-flex;align-items:center;gap:2px;background:var(--gold-soft);border-radius:999px;padding:4px 4px 4px 14px;font-weight:400;font-size:17px;line-height:1.3}
+  .name-chip button{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--soft);cursor:pointer}
+  .name-chip button:hover{background:#e2d6bb;color:var(--ink)}
+  #name-hinweis{margin-top:8px}
+  .fehler-text{color:var(--no);font-size:15px;font-weight:400;margin-top:8px}
+  [aria-invalid=true]{border-bottom-color:var(--no)!important}
+
   .wahl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .wahl input{position:absolute;opacity:0;pointer-events:none}
-  .wahl label{display:block;text-align:center;border:1px solid var(--line);border-radius:10px;padding:14px 8px;cursor:pointer;font-weight:400;transition:all .2s}
-  .wahl input:checked+label{border-color:var(--ink);background:var(--ink);color:#fff}
-  .wahl input:focus-visible+label{outline:2px solid var(--gold);outline-offset:2px}
-  .stepper{display:flex;align-items:center;gap:10px}
-  .stepper button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px;cursor:pointer;color:var(--ink)}
-  .stepper input{width:80px;text-align:center}
-  .nur-zusage{transition:opacity .25s}
-  .nur-zusage[hidden]{display:none}
-  .schichten{display:grid;gap:8px}
-  .schicht{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer}
-  .schicht input{width:20px;height:20px;accent-color:var(--ink);flex:none}
+  .wahl label{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border:1px solid var(--line);border-radius:4px;padding:12px 8px;cursor:pointer;font-weight:400;font-size:17px;transition:border-color .2s,background-color .2s}
+  .wahl label::before{content:"";width:16px;height:16px;border:1px solid #8f897f;border-radius:50%;flex:none;transition:box-shadow .2s,border-color .2s}
+  .wahl label:hover{border-color:#a9a296}
+  .wahl input:checked+label{border-color:var(--ink);background:var(--gold-soft)}
+  .wahl input:checked+label::before{border-color:var(--ink);box-shadow:inset 0 0 0 4px var(--gold-soft),inset 0 0 0 8px var(--ink)}
+  .wahl input:focus-visible+label{outline:2px solid var(--gold-dunkel);outline-offset:3px}
+  .wahl.ungueltig label{border-color:var(--no)}
+
+  .stepper{display:flex;align-items:center;gap:14px}
+  .stepper button,.zaehler button{width:48px;height:48px;border-radius:50%;border:1px solid #a9a296;background:transparent;font:inherit;font-size:22px;line-height:1;cursor:pointer;color:var(--ink);transition:background-color .2s,opacity .2s}
+  .stepper button:hover,.zaehler button:hover{background:var(--gold-soft)}
+  .zaehler button:disabled{opacity:.3;cursor:default;background:transparent}
+  .stepper input{width:70px;text-align:center;font-size:22px}
+
+  /* Buffet: mehrere Gerichte */
+  .gericht{display:grid;grid-template-columns:1fr 1.4fr 44px;gap:4px 14px;align-items:end;margin-top:6px}
+  .gericht .weg{display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:var(--soft);cursor:pointer;border-radius:50%}
+  .gericht .weg:hover{background:var(--gold-soft);color:var(--ink)}
+  @media (max-width:520px){.gericht{grid-template-columns:1fr 44px}.gericht select{grid-column:1/-1}}
+
+  /* Zapfen: Anzahl pro Schicht */
+  .schichten{border-top:1px solid var(--line);margin-top:8px}
+  .schicht{display:flex;align-items:center;gap:12px;min-height:64px;border-bottom:1px solid var(--line);padding:8px 2px}
   .schicht .zeit{flex:1;font-weight:400}
-  .schicht .frei{font-size:13px;color:var(--soft)}
-  .schicht.voll{opacity:.5;cursor:not-allowed}
-  .schicht:has(input:checked){border-color:var(--ink)}
-  .ja-nein{display:flex;align-items:center;gap:10px;font-weight:400;cursor:pointer;margin-top:6px}
-  .ja-nein input{width:20px;height:20px;accent-color:var(--ink)}
-  .essen-felder{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:10px}
-  @media (max-width:520px){.essen-felder{grid-template-columns:1fr}}
+  .schicht .frei{display:block;font-size:14px;color:var(--gold-dunkel);font-weight:400}
+  .schicht.voll .frei{color:#9b958b}
+  .zaehler{display:flex;align-items:center;gap:6px}
+  .zaehler button{width:44px;height:44px;font-size:20px}
+  .zaehler output{min-width:28px;text-align:center;font-size:20px;font-weight:400}
 
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:400;font-size:14px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--ink);border-radius:999px;padding:12px 22px;cursor:pointer;transition:all .2s}
-  .btn:hover{background:var(--ink);color:#fff}
-  .btn.voll{background:var(--ink);color:#fff;width:100%;margin-top:26px;padding:16px}
-  .btn.voll:hover{background:#000}
-  .btn:disabled{opacity:.5;cursor:wait}
-  .meldung{margin-top:14px;padding:14px 16px;border-radius:10px;font-weight:400;text-align:center}
-  .meldung.ok{background:#e6eee4;color:var(--ok)}
+  .meldung{margin-top:16px;padding:14px 16px;border-radius:4px;font-weight:400;text-align:center}
+  .meldung:empty{display:none}
   .meldung.fehler{background:#f3e3e0;color:var(--no)}
-  .demo{font-size:13px;color:var(--no);text-align:center;margin-top:10px}
+  .demo{font-size:14px;color:var(--no);text-align:center;margin-top:12px}
 
-  /* ---------- Listen ---------- */
-  .zahlen{display:flex;justify-content:center;gap:28px;text-align:center;margin-bottom:8px}
-  .zahlen b{display:block;font-weight:200;font-size:44px;line-height:1.1}
-  .zahlen small{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
-  ul.liste{list-style:none}
-  ul.liste li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
-  ul.liste li:last-child{border-bottom:0}
-  ul.liste .wer{color:var(--soft);text-align:right}
-  .leer{color:var(--soft);font-style:italic}
-  .zapf-zeile{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-  .zapf-zeile:last-child{border-bottom:0}
-  .zapf-zeile .namen-l{text-align:right;color:var(--soft)}
-  .zapf-zeile .offen{color:var(--gold)}
+  .bestaetigung{text-align:center}
+  .bestaetigung .danke{font-size:clamp(40px,11vw,54px)}
+  .bestaetigung .status{font-size:19px;margin:6px 0 18px}
+  .bestaetigung dl{text-align:left;max-width:26em;margin:0 auto;border-top:1px solid var(--line)}
+  .bestaetigung dl div{display:flex;justify-content:space-between;gap:16px;padding:12px 2px;border-bottom:1px solid var(--line)}
+  .bestaetigung dt{color:var(--soft);font-size:14px;letter-spacing:.12em;text-transform:uppercase;padding-top:2px}
+  .bestaetigung dd{text-align:right;font-weight:400}
+  .bestaetigung .btn{margin-top:26px}
+  .bestaetigung .klein{margin-top:14px}
 
-  footer{text-align:center;padding:10px 20px 50px;color:var(--soft)}
-  footer .script{font-size:clamp(34px,9vw,46px)}
+  /* ---------- Einwegkamera ---------- */
+  .kamera{margin-top:clamp(28px,6vw,40px);background:#1f1e1c;color:#f5f2ec;border-radius:6px;padding:clamp(30px,7vw,44px) clamp(22px,6vw,40px);text-align:center;box-shadow:0 18px 50px -24px rgba(0,0,0,.6)}
+  .kamera h2.script{color:#d2b77a}
+  .kamera p{color:#d8d2c6}
+  .film{display:flex;justify-content:center;gap:8px;margin:18px 0 6px}
+  .film span{width:26px;height:34px;border:1.5px solid #d2b77a;border-radius:3px}
+  .film span.voll{background:#d2b77a;opacity:.35}
+  .film-zahl{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#d2b77a}
+  .ausloeser{display:inline-grid;place-items:center;width:96px;height:96px;margin:22px auto 6px;border-radius:50%;border:2px solid #f5f2ec;background:radial-gradient(circle at 50% 45%,#ece6da 0 54%,#bdb5a6 56% 100%);cursor:pointer;transition:transform .12s}
+  .ausloeser:active{transform:scale(.94)}
+  .ausloeser:disabled{opacity:.35;cursor:default}
+  .ausloeser svg{width:34px;height:34px;color:#1f1e1c}
+  .kamera .status-zeile{min-height:26px;font-size:16px;color:#f5f2ec}
+  .kamera input[type=text]{color:#f5f2ec;border-bottom-color:#8f897f;text-align:center;margin:8px 0 16px}
+  .kamera input[type=text]::placeholder{color:#a9a296}
+  .kamera .btn{color:#f5f2ec;border-color:#f5f2ec}
+  .kamera .btn:hover{background:#f5f2ec;color:#1f1e1c}
+  .kamera .test{font-size:14px;color:#d2b77a;margin-top:14px}
+
+  /* ---------- Wer ist dabei ---------- */
+  .zahlen{display:flex;justify-content:center;gap:40px;margin:6px 0 4px}
+  .zahlen b{display:block;font-weight:200;font-size:clamp(46px,12vw,60px);line-height:1.05}
+  .zahlen small{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+  .noch-keiner{font-size:18px;color:var(--soft)}
+  .kat{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-dunkel);font-weight:400;text-align:left;margin:22px 0 0}
+  ul.liste{list-style:none;text-align:left;border-top:1px solid var(--line);margin-top:8px}
+  ul.liste li,.zapf-zeile{display:flex;justify-content:space-between;gap:16px;padding:12px 2px;border-bottom:1px solid var(--line);text-align:left}
+  ul.liste .anz{color:var(--gold-dunkel);font-weight:400;margin-left:6px}
+  ul.liste .wer,.zapf-zeile .namen-l{color:var(--soft);text-align:right}
+  .zapf-liste{border-top:1px solid var(--line);margin-top:12px}
+  .zapf-zeile > span:first-child{white-space:nowrap}
+  .zapf-zeile .offen{color:var(--gold-dunkel);font-weight:400}
+  .zapf-zeile .zu{color:var(--ok);font-weight:400}
+  .leer{color:var(--soft);font-style:italic;margin-top:8px}
+
+  footer{text-align:center;padding:clamp(50px,11vw,80px) 20px 56px;color:var(--soft)}
+  footer .script{font-size:clamp(36px,9vw,48px);color:var(--gold-tief)}
+  footer .paar{letter-spacing:.2em;text-transform:uppercase;margin-top:8px;font-size:15px}
 </style>
 </head>
 <body>
@@ -127,98 +211,142 @@
     <div class="karte-text">
       <div class="namen" data-cfg="paar">Alina + Gino</div>
       <div class="namen-linie"></div>
-      <div class="script">Polterabend</div>
+      <h1 class="script">Polterabend</h1>
       <div class="eckdaten">
         <span data-cfg="datumText">Samstag, 15. Mai 2027</span><br>
         <strong data-cfg="uhrzeit">ab 18:00 Uhr</strong>
       </div>
+      <a class="btn dunkel hero-aktion" id="hero-aktion" href="#anmeldung">Jetzt zu- oder absagen</a>
     </div>
   </div>
 </header>
 
 <main>
-  <section class="intro">
-    <h2>Ihr seid herzlich eingeladen</h2>
-    <p>Wir haben standesamtlich Ja gesagt und jetzt wird gepoltert!</p>
-    <p>Feiert mit uns einen ausgelassenen Abend mit Scherben, Essen, kühlen Getränken und all unseren Lieblingsmenschen.</p>
-    <div class="hinweis"><span>🍽️</span><div><b>Polter-Regel:</b> Bringt gern altes Porzellan, Keramik oder Steingut mit. Bitte kein Glas und keine Spiegel, die bringen bekanntlich Pech.</div></div>
+  <!-- Einwegkamera: nur am Abend sichtbar (Zeitfenster in config.js) -->
+  <section class="kamera" id="kamera" hidden aria-labelledby="kamera-titel">
+    <h2 class="script" id="kamera-titel">Eure Einwegkamera</h2>
+    <div id="kamera-name" hidden>
+      <p>Wie heißt du? Ein Name aus eurer Anmeldung reicht, dann findet die Kamera euren Film.</p>
+      <input type="text" id="kamera-name-feld" maxlength="60" autocomplete="name" placeholder="Name wie bei der Anmeldung" aria-label="Name wie bei der Anmeldung">
+      <button class="btn" type="button" id="kamera-name-los">Film suchen</button>
+    </div>
+    <div id="kamera-bereit" hidden>
+      <p>Fünf Bilder, kein Löschen, kein Nachgucken. Entwickelt wird nach der Feier.</p>
+      <div class="film" id="film" aria-hidden="true"></div>
+      <div class="film-zahl" id="film-zahl"></div>
+      <button class="ausloeser" type="button" id="ausloeser" aria-label="Foto machen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>
+      </button>
+      <input type="file" id="kamera-datei" accept="image/*" capture="environment" hidden>
+    </div>
+    <p class="status-zeile" id="kamera-status" role="status" aria-live="polite"></p>
+    <p class="test" id="kamera-test" hidden>Testmodus fürs Brautpaar: Diese Bilder erscheinen als „Brautpaar (Test)“ im Dashboard und lassen sich dort löschen.</p>
   </section>
 
-  <section>
-    <h2>Wann &amp; Wo</h2>
-    <div class="infos">
-      <div class="info"><small>Datum</small><b data-cfg="datumText">Samstag, 15. Mai 2027</b></div>
-      <div class="info"><small>Beginn</small><b data-cfg="uhrzeit">ab 18:00 Uhr</b></div>
-      <div class="info"><small>Adresse</small><b><span data-cfg="adresse">Münsterstr. 99</span><br><span data-cfg="ort">48155 Münster</span></b></div>
+  <section class="teil text">
+    <h2 class="script">Ihr seid herzlich eingeladen</h2>
+    <p>Wir haben standesamtlich Ja gesagt und jetzt wird gepoltert!</p>
+    <p>Feiert mit uns einen ausgelassenen Abend mit Scherben, Essen, kühlen Getränken und all unseren Lieblingsmenschen.</p>
+    <div class="regel">
+      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="10"/>
+        <path d="M21 4l-2.5 7 3.5 5-4 4.5 3 5-2.5 4.5 1.5 6"/>
+      </svg>
+      <div><b>Polter-Regel:</b> Bringt gern altes Porzellan, Keramik oder Steingut mit. Bitte kein Glas und keine Spiegel, die bringen bekanntlich Pech.</div>
     </div>
+  </section>
+
+  <svg class="ornament" viewBox="0 0 120 12" aria-hidden="true"><path d="M0 6h50M70 6h50" stroke="currentColor" stroke-width="1"/><path d="M60 1l5 5-5 5-5-5z" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+
+  <section class="teil">
+    <h2 class="script">Hier wird gefeiert</h2>
+    <p class="adresse"><span data-cfg="adresse">Münsterstr. 99</span><span data-cfg="ort">48155 Münster</span></p>
     <div class="knoepfe">
       <a class="btn" id="maps" target="_blank" rel="noopener">Route planen</a>
       <button class="btn" id="kalender" type="button">In den Kalender</button>
     </div>
-    <div class="countdown" id="countdown"></div>
+    <p class="countdown" id="countdown"></p>
   </section>
 
-  <section id="anmeldung">
-    <h2>Anmeldung</h2>
-    <p style="text-align:center">Bitte sagt uns bis zum <b data-cfg="anmeldenBis">1. Mai 2027</b> Bescheid, ob ihr dabei seid.</p>
-    <form id="form" novalidate>
-      <label class="feld" for="name">Euer Name</label>
-      <input type="text" id="name" name="name" maxlength="60" autocomplete="name" placeholder="z. B. Lisa &amp; Tom Müller" required>
+  <section class="antwortkarte" id="anmeldung">
+    <h2 class="script">Eure Antwort</h2>
 
-      <label class="feld">Seid ihr dabei?</label>
-      <div class="wahl">
-        <input type="radio" name="status" id="s-ja" value="zusage" checked><label for="s-ja">Wir kommen 🥂</label>
-        <input type="radio" name="status" id="s-nein" value="absage"><label for="s-nein">Leider nicht</label>
-      </div>
+    <div id="formular">
+      <p class="frist">Bitte sagt uns bis zum <b data-cfg="anmeldenBis">1. April 2027</b> Bescheid.</p>
+      <form id="form" novalidate>
+        <label class="feld" for="name">Euer Name</label>
+        <div class="namen-feld" id="namen-feld">
+          <span id="namen-chips" class="namen-chips"></span>
+          <input type="text" id="name" name="name" maxlength="40" autocomplete="name" placeholder="z. B. Lisa Müller" required aria-describedby="name-hinweis name-fehler">
+        </div>
+        <p class="klein" id="name-hinweis">Mehrere Personen? Nach jedem Namen ein Komma, „&amp;“ oder „und“.</p>
+        <p class="fehler-text" id="name-fehler" hidden>Bitte tragt euren Namen ein.</p>
 
-      <div class="nur-zusage" id="zusage-teil">
-        <label class="feld" for="personen">Wie viele Personen?</label>
-        <div class="stepper">
-          <button type="button" data-step="-1" aria-label="weniger">−</button>
-          <input type="number" id="personen" name="personen" min="1" max="10" value="1" inputmode="numeric">
-          <button type="button" data-step="1" aria-label="mehr">+</button>
+        <fieldset>
+          <legend class="feld">Seid ihr dabei?</legend>
+          <div class="wahl" id="wahl">
+            <input type="radio" name="status" id="s-ja" value="zusage"><label for="s-ja">Wir kommen</label>
+            <input type="radio" name="status" id="s-nein" value="absage"><label for="s-nein">Leider nicht</label>
+          </div>
+          <p class="fehler-text" id="status-fehler" hidden>Bitte wählt aus, ob ihr kommt.</p>
+        </fieldset>
+
+        <div id="zusage-teil" hidden>
+          <label class="feld" for="personen">Wie viele Personen? <span class="zusatz">(inklusive euch)</span></label>
+          <div class="stepper">
+            <button type="button" data-step="-1" aria-label="Eine Person weniger">−</button>
+            <input type="number" id="personen" name="personen" min="1" max="10" value="1" inputmode="numeric">
+            <button type="button" data-step="1" aria-label="Eine Person mehr">+</button>
+          </div>
+
+          <fieldset>
+            <legend class="feld">Buffet</legend>
+            <p class="klein">Was bringt ihr mit? Ihr könnt auch mehrere Sachen eintragen.</p>
+            <div id="gerichte"></div>
+            <button type="button" class="plus" id="gericht-plus">+ Gericht eintragen</button>
+          </fieldset>
+
+          <fieldset>
+            <legend class="feld">Zapfen</legend>
+            <p class="klein">Jede Schicht dauert eine Stunde, drei Leute stehen am Zapfhahn. Wie viele von euch zapfen mit?</p>
+            <div class="schichten" id="schichten"></div>
+          </fieldset>
         </div>
 
-        <label class="feld">Buffet</label>
-        <label class="ja-nein"><input type="checkbox" id="essen-ja"> Ich bringe etwas fürs Buffet mit</label>
-        <div class="essen-felder" id="essen-felder" hidden>
-          <select id="essenKat" aria-label="Kategorie"></select>
-          <input type="text" id="essenText" maxlength="80" placeholder="Was genau? z. B. Nudelsalat">
-        </div>
+        <label class="feld" for="nachricht">Nachricht an uns <span class="zusatz">(freiwillig)</span></label>
+        <textarea id="nachricht" maxlength="300" placeholder="Unverträglichkeiten, Grüße, ..."></textarea>
 
-        <label class="feld">Zapfen</label>
-        <p style="font-size:15px;color:var(--soft)">Wer mag eine Schicht am Zapfhahn übernehmen? Mehrere Schichten sind möglich.</p>
-        <div class="schichten" id="schichten"></div>
-      </div>
-
-      <label class="feld" for="nachricht">Nachricht an uns (optional)</label>
-      <textarea id="nachricht" maxlength="300" placeholder="Unverträglichkeiten, Grüße, ..."></textarea>
-
-      <button class="btn voll" type="submit" id="senden">Absenden</button>
-      <div id="meldung" role="status" aria-live="polite"></div>
-      <div class="demo" id="demo" hidden>Demo-Modus: Es ist noch keine Google-Tabelle verbunden, Einträge bleiben nur in diesem Browser.</div>
-    </form>
-  </section>
-
-  <section>
-    <h2>Wer ist dabei</h2>
-    <div class="zahlen">
-      <div><b id="n-zusagen">0</b><small>Zusagen</small></div>
-      <div><b id="n-personen">0</b><small>Personen</small></div>
+        <button class="btn dunkel breit" type="submit" id="senden">Antwort senden</button>
+        <div id="meldung" class="meldung" role="alert"></div>
+        <div class="demo" id="demo" hidden>Demo-Modus: Es ist noch keine Google-Tabelle verbunden, Einträge bleiben nur in diesem Browser.</div>
+      </form>
     </div>
 
+    <div class="bestaetigung" id="bestaetigung" hidden tabindex="-1" role="status">
+      <p class="script danke" id="b-danke">Danke!</p>
+      <p class="status" id="b-status"></p>
+      <dl id="b-liste"></dl>
+      <button class="btn" type="button" id="aendern">Eintrag ändern</button>
+      <p class="klein">Ändern geht nur auf diesem Handy. Von einem anderen Gerät aus schreibt uns einfach kurz.</p>
+    </div>
+  </section>
+
+  <section class="teil" id="dabei">
+    <h2 class="script">Wer ist dabei</h2>
+    <div id="zahlen-box"></div>
+
     <h3>Das Buffet bisher</h3>
-    <p style="font-size:14px;color:var(--soft)">Damit nicht fünf Nudelsalate kommen 😉</p>
+    <p class="klein">Damit nicht fünf Nudelsalate kommen.</p>
     <div id="buffet"></div>
 
     <h3>Zapfplan</h3>
-    <div id="zapfplan"></div>
+    <div id="zapfplan" class="zapf-liste"></div>
   </section>
 </main>
 
 <footer>
   <div class="script">Wir freuen uns auf euch!</div>
-  <div data-cfg="paar" style="letter-spacing:.2em;text-transform:uppercase;margin-top:8px">Alina + Gino</div>
+  <div class="paar" data-cfg="paar">Alina + Gino</div>
 </footer>
 
 <script src="config.js"></script>
@@ -228,6 +356,8 @@
   const DEMO = !C.SCRIPT_URL;
   const $ = s => document.querySelector(s);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; };
+  const norm = s => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
+  const schichtName = id => (C.zapfen.find(s => s.id === id) || {}).label || id;
 
   // ---------- Konfig-Texte einsetzen ----------
   document.querySelectorAll("[data-cfg]").forEach(n => { const v = C[n.dataset.cfg]; if(v) n.textContent = v; });
@@ -236,11 +366,13 @@
 
   // ---------- Countdown ----------
   const start = new Date(C.datumISO);
-  function countdown(){
-    const t = Math.ceil((start - new Date()) / 86400000);
-    $("#countdown").textContent = t > 1 ? "Noch " + t + " Tage" : t === 1 ? "Morgen ist es so weit!" : t === 0 ? "Heute wird gepoltert!" : "";
-  }
-  countdown();
+  (function countdown(){
+    const t = Math.ceil((start - new Date()) / 86400000), c = $("#countdown");
+    c.textContent = "";
+    if(t > 1){ c.append(el("b", null, String(t)), "Tage bis zum Polterabend"); }
+    else if(t === 1){ c.textContent = "Morgen ist es so weit!"; }
+    else if(t === 0){ c.textContent = "Heute wird gepoltert!"; }
+  })();
 
   // ---------- Kalender (.ics) ----------
   $("#kalender").addEventListener("click", () => {
@@ -257,48 +389,169 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   });
 
-  // ---------- Formular aufbauen ----------
-  const kat = $("#essenKat");
-  C.essen.forEach(k => kat.appendChild(new Option(k, k)));
-  const schichtBox = $("#schichten");
-  C.zapfen.forEach(s => {
-    const l = el("label","schicht"); l.dataset.id = s.id;
-    const cb = document.createElement("input"); cb.type = "checkbox"; cb.value = s.id; cb.name = "zapfen";
-    l.append(cb, el("span","zeit",s.label), el("span","frei",""));
-    schichtBox.appendChild(l);
-  });
-
-  const zusageTeil = $("#zusage-teil");
-  document.querySelectorAll("input[name=status]").forEach(r => r.addEventListener("change", () => {
-    zusageTeil.hidden = $("#s-nein").checked;
-  }));
-  $("#essen-ja").addEventListener("change", e => { $("#essen-felder").hidden = !e.target.checked; });
-  document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => {
-    const p = $("#personen"); p.value = Math.min(10, Math.max(1, (+p.value || 1) + +b.dataset.step));
-  }));
-
   // ---------- Eigener Eintrag (zum späteren Ändern auf demselben Handy) ----------
   const KEY = "polterabend-eintrag";
   let eigen = JSON.parse(localStorage.getItem(KEY) || "null");
   if(!eigen) eigen = { id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)) };
-  if(eigen.name){
-    $("#name").value = eigen.name;
-    $(eigen.status === "absage" ? "#s-nein" : "#s-ja").checked = true;
-    zusageTeil.hidden = eigen.status === "absage";
-    $("#personen").value = eigen.personen || 1;
-    if(eigen.essenKat){ $("#essen-ja").checked = true; $("#essen-felder").hidden = false; kat.value = eigen.essenKat; $("#essenText").value = eigen.essenText || ""; }
-    (eigen.zapfen || []).forEach(id => { const cb = schichtBox.querySelector('input[value="'+id+'"]'); if(cb) cb.checked = true; });
-    $("#nachricht").value = eigen.nachricht || "";
-    $("#senden").textContent = "Eintrag ändern";
-  }
+  if(!Array.isArray(eigen.essen)) eigen.essen = [];
+  if(!eigen.zapfen || Array.isArray(eigen.zapfen)) eigen.zapfen = {};
 
-  // ---------- Daten laden / senden ----------
   let daten = { eintraege: [], zusagen: 0, personen: 0 };
 
+  // ---------- Formular: Buffet (mehrere Gerichte) ----------
+  const gerichte = $("#gerichte");
+  function gerichtZeile(kat, text){
+    const z = el("div","gericht");
+    const s = document.createElement("select"); s.setAttribute("aria-label","Was für ein Gericht?");
+    s.appendChild(new Option("Was für ein Gericht?", ""));
+    C.essen.forEach(k => s.appendChild(new Option(k, k)));
+    s.value = kat || "";
+    const t = document.createElement("input"); t.type = "text"; t.maxLength = 60; t.placeholder = "Was genau? z. B. Nudelsalat"; t.setAttribute("aria-label","Was genau?"); t.value = text || "";
+    const w = el("button","weg"); w.type = "button";
+    w.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; w.setAttribute("aria-label","Gericht entfernen");
+    w.addEventListener("click", () => { z.remove(); plusText(); });
+    z.append(s, t, w); gerichte.appendChild(z); plusText();
+    return s;
+  }
+  function plusText(){ $("#gericht-plus").textContent = gerichte.children.length ? "+ weiteres Gericht" : "+ Gericht eintragen"; }
+  $("#gericht-plus").addEventListener("click", () => gerichtZeile().focus());
+  function gerichteLesen(){
+    return [...gerichte.children].map(z => ({ kat: z.querySelector("select").value, text: z.querySelector("input").value.trim() }))
+      .filter(g => g.kat || g.text).map(g => ({ kat: g.kat || "Sonstiges", text: g.text }));
+  }
+
+  // ---------- Formular: Zapfen (Anzahl pro Schicht) ----------
+  const schichtBox = $("#schichten");
+  const zapfWahl = {};
+  C.zapfen.forEach(s => {
+    zapfWahl[s.id] = 0;
+    const row = el("div","schicht"); row.dataset.id = s.id;
+    const links = el("div","zeit"); links.append(el("span", null, s.label), el("span","frei",""));
+    const z = el("div","zaehler");
+    const minus = el("button", null, "−"); minus.type = "button"; minus.setAttribute("aria-label", "Eine Person weniger um " + s.label);
+    const out = el("output", null, "0"); out.setAttribute("aria-label", "Zapfer um " + s.label);
+    const plus = el("button", null, "+"); plus.type = "button"; plus.setAttribute("aria-label", "Eine Person mehr um " + s.label);
+    minus.addEventListener("click", () => { zapfWahl[s.id] = Math.max(0, zapfWahl[s.id] - 1); zapfAktualisieren(); });
+    plus.addEventListener("click", () => { zapfWahl[s.id] = Math.min(zapfMax(s), zapfWahl[s.id] + 1); zapfAktualisieren(); });
+    z.append(minus, out, plus); row.append(links, z); schichtBox.appendChild(row);
+  });
+  function belegt(id){ return daten.eintraege.reduce((sum, e) => sum + ((e.zapfen || {})[id] || 0), 0); }
+  // Plätze, die ich nehmen kann: freie Plätze plus meine bisher gespeicherten
+  function zapfMax(s){
+    const personen = Math.max(1, +$("#personen").value || 1);
+    const frei = s.max - belegt(s.id) + (eigen.name && eigen.status === "zusage" ? (eigen.zapfen[s.id] || 0) : 0);
+    return Math.max(0, Math.min(personen, frei));
+  }
+  function zapfAktualisieren(){
+    C.zapfen.forEach(s => {
+      const row = schichtBox.querySelector('[data-id="'+s.id+'"]'), max = zapfMax(s);
+      zapfWahl[s.id] = Math.min(zapfWahl[s.id], max);
+      const freiGesamt = s.max - belegt(s.id) + (eigen.name && eigen.status === "zusage" ? (eigen.zapfen[s.id] || 0) : 0) - zapfWahl[s.id];
+      row.querySelector("output").textContent = zapfWahl[s.id];
+      row.querySelector(".frei").textContent = freiGesamt > 0 ? (freiGesamt === 1 ? "noch 1 Platz frei" : "noch " + freiGesamt + " Plätze frei") : (zapfWahl[s.id] ? "jetzt voll" : "voll");
+      row.classList.toggle("voll", max === 0 && !zapfWahl[s.id]);
+      const [minus, , plus] = row.querySelector(".zaehler").children;
+      minus.disabled = zapfWahl[s.id] === 0; plus.disabled = zapfWahl[s.id] >= max;
+    });
+  }
+
+  // ---------- Formular: Status, Personen ----------
+  const zusageTeil = $("#zusage-teil");
+  const fehler = (feld, an) => { $("#" + feld + "-fehler").hidden = !an; };
+  document.querySelectorAll("input[name=status]").forEach(r => r.addEventListener("change", () => {
+    zusageTeil.hidden = !$("#s-ja").checked;
+    $("#wahl").classList.remove("ungueltig"); fehler("status", false);
+  }));
+  let personenGesetzt = false;
+  document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => {
+    const p = $("#personen"); p.value = Math.min(10, Math.max(1, (+p.value || 1) + +b.dataset.step)); personenGesetzt = true; zapfAktualisieren();
+  }));
+  $("#personen").addEventListener("input", () => { personenGesetzt = true; zapfAktualisieren(); });
+  // ---------- Namen: nach Komma, & oder "und" wird ein neuer Name angelegt ----------
+  const TRENNER = /\s*(?:,|;|&|\+|\s+und\s+)\s*/i;
+  let namen = [];
+  const namenText = l => l.length < 2 ? (l[0] || "") : l.slice(0, -1).join(", ") + " & " + l[l.length - 1];
+  const alleNamen = () => { const r = $("#name").value.trim(); return r ? namen.concat(r) : namen.slice(); };
+  function namenZeigen(){
+    const box = $("#namen-chips"); box.textContent = "";
+    namen.forEach((n, i) => {
+      const c = el("span","name-chip", n), x = el("button"); x.type = "button";
+      x.setAttribute("aria-label", n + " entfernen");
+      x.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      x.addEventListener("click", ev => { ev.stopPropagation(); namen.splice(i, 1); namenZeigen(); personenAnpassen(); $("#name").focus(); });
+      c.appendChild(x); box.appendChild(c);
+    });
+    $("#name").placeholder = namen.length ? "Nächster Name" : "z. B. Lisa Müller";
+  }
+  function personenAnpassen(){
+    const n = Math.max(1, alleNamen().length), p = $("#personen");
+    if(!personenGesetzt || +p.value < n){ p.value = Math.min(10, n); zapfAktualisieren(); }
+  }
+  function namenUebernehmen(alles){
+    const f = $("#name"), teile = f.value.split(TRENNER);
+    const rest = alles ? "" : teile.pop();
+    teile.map(t => t.trim()).filter(t => t.length > 0).forEach(t => namen.push(t));
+    if(alles && f.value.trim()) namen.push(f.value.trim());
+    f.value = alles ? "" : rest.replace(/^\s+/, "");
+    namenZeigen();
+  }
+  $("#namen-feld").addEventListener("click", () => $("#name").focus());
+  $("#name").addEventListener("input", () => {
+    $("#namen-feld").classList.remove("ungueltig"); fehler("name", false);
+    if(TRENNER.test($("#name").value)) namenUebernehmen(false);
+    personenAnpassen();
+  });
+  $("#name").addEventListener("keydown", e => {
+    if(e.key === "Enter" && $("#name").value.trim()){ e.preventDefault(); namenUebernehmen(true); personenAnpassen(); }
+    if(e.key === "Backspace" && !$("#name").value && namen.length){ e.preventDefault(); $("#name").value = namen.pop(); namenZeigen(); personenAnpassen(); }
+  });
+  $("#name").addEventListener("blur", () => { if($("#name").value.trim() && namen.length) namenUebernehmen(true); });
+
+  function formularFuellen(){
+    namen = String(eigen.name || "").split(TRENNER).map(t => t.trim()).filter(Boolean); $("#name").value = ""; namenZeigen();
+    $(eigen.status === "absage" ? "#s-nein" : "#s-ja").checked = true;
+    zusageTeil.hidden = eigen.status === "absage";
+    $("#personen").value = eigen.personen || 1; personenGesetzt = true;
+    gerichte.textContent = ""; eigen.essen.forEach(g => gerichtZeile(g.kat, g.text)); plusText();
+    C.zapfen.forEach(s => zapfWahl[s.id] = eigen.zapfen[s.id] || 0);
+    zapfAktualisieren();
+    $("#nachricht").value = eigen.nachricht || "";
+    $("#senden").textContent = "Änderung speichern";
+  }
+
+  function bestaetigungZeigen(fokus){
+    const zusage = eigen.status === "zusage";
+    $("#b-danke").textContent = zusage ? "Danke, " + eigen.name + "!" : "Schade, " + eigen.name;
+    $("#b-status").textContent = zusage
+      ? (eigen.personen > 1 ? "Ihr seid mit " + eigen.personen + " Personen dabei. Wir freuen uns riesig." : "Du bist dabei. Wir freuen uns riesig.")
+      : "Danke fürs Bescheidsagen. Ihr werdet uns fehlen.";
+    const dl = $("#b-liste"); dl.textContent = "";
+    const zeile = (dt, dd) => { const d = el("div"); d.append(el("dt", null, dt), el("dd", null, dd)); dl.appendChild(d); };
+    if(zusage){
+      zeile("Buffet", eigen.essen.length ? eigen.essen.map(g => g.text ? g.kat + ": " + g.text : g.kat).join(", ") : "nichts eingetragen");
+      const z = C.zapfen.filter(s => eigen.zapfen[s.id]).map(s => s.label + " (" + eigen.zapfen[s.id] + ")");
+      zeile("Zapfen", z.length ? z.join(", ") : "keine Schicht");
+    }
+    if(eigen.nachricht) zeile("Nachricht", eigen.nachricht);
+    dl.hidden = !dl.children.length;
+    $("#formular").hidden = true; $("#bestaetigung").hidden = false;
+    if(fokus){ $("#bestaetigung").focus({preventScroll:true}); $("#anmeldung").scrollIntoView({block:"start"}); }
+  }
+
+  $("#aendern").addEventListener("click", () => {
+    formularFuellen();
+    $("#bestaetigung").hidden = true; $("#formular").hidden = false;
+    $("#name").focus();
+  });
+
+  if(eigen.name){ formularFuellen(); bestaetigungZeigen(false); }
+  plusText(); zapfAktualisieren();
+
+  // ---------- Daten laden / senden ----------
   function demoAlle(){ return JSON.parse(localStorage.getItem("polterabend-demo") || "[]"); }
   function demoAuswerten(rows){
     const z = rows.filter(r => r.status === "zusage");
-    return { eintraege: z.map(r => ({ name:r.name, personen:r.personen, essenKat:r.essenKat, essenText:r.essenText, zapfen:r.zapfen })),
+    return { eintraege: z.map(r => ({ name:r.name, personen:r.personen, essen:r.essen, zapfen:r.zapfen })),
              zusagen: z.length, personen: z.reduce((s,r) => s + (+r.personen || 0), 0) };
   }
 
@@ -316,90 +569,197 @@
       const rows = demoAlle();
       const i = rows.findIndex(r => r.id === payload.id);
       if(i < 0 && rows.some(r => r.name.toLowerCase() === payload.name.toLowerCase())) return { ok:false, error:"Dieser Name ist schon eingetragen. Bitte ergänzt z. B. den Nachnamen." };
-      if(i >= 0) rows[i] = payload; else rows.push(payload);
+      const erst = i >= 0 && rows[i].erst ? rows[i].erst : new Date().toISOString();
+      const row = Object.assign({}, payload, { erst });
+      if(i >= 0) rows[i] = row; else rows.push(row);
       localStorage.setItem("polterabend-demo", JSON.stringify(rows));
-      return { ok:true, data: demoAuswerten(rows) };
+      return { ok:true, data: demoAuswerten(rows), erst };
     }
     const r = await fetch(C.SCRIPT_URL, { method:"POST", body: JSON.stringify(payload) });
     return r.json();
   }
 
-  function belegung(){
-    const m = {}; C.zapfen.forEach(s => m[s.id] = []);
-    daten.eintraege.forEach(e => (e.zapfen || []).forEach(id => { if(m[id]) m[id].push(e.name); }));
-    return m;
+  // Buffet nach Kategorie, gleiche Gerichte zusammengefasst
+  function buffetGruppen(eintraege){
+    const kats = new Map(C.essen.map(k => [k, new Map()]));
+    eintraege.forEach(e => (e.essen || []).forEach(g => {
+      if(!kats.has(g.kat)) kats.set(g.kat, new Map());
+      const m = kats.get(g.kat), k = norm(g.text) || "—";
+      if(!m.has(k)) m.set(k, { text: (g.text || "").trim(), namen: [] });
+      const x = m.get(k), t = (g.text || "").trim();
+      if(/^[a-zäöü]/.test(x.text) && /^[A-ZÄÖÜ]/.test(t)) x.text = t;  // schönere Schreibweise anzeigen
+      x.namen.push(e.name);
+    }));
+    return [...kats].filter(([, m]) => m.size).map(([kat, m]) => ({ kat, gerichte: [...m.values()].sort((a, b) => b.namen.length - a.namen.length || a.text.localeCompare(b.text)) }));
   }
 
   function zeigen(){
-    $("#n-zusagen").textContent = daten.zusagen;
-    $("#n-personen").textContent = daten.personen;
-
-    // Buffet nach Kategorie
-    const buffet = $("#buffet"); buffet.textContent = "";
-    const mitEssen = daten.eintraege.filter(e => e.essenKat);
-    if(!mitEssen.length){ buffet.appendChild(el("p","leer","Noch nichts eingetragen. Seid die Ersten!")); }
-    else{
-      const ul = el("ul","liste");
-      C.essen.concat(["_rest"]).forEach(k => mitEssen.filter(e => k === "_rest" ? !C.essen.includes(e.essenKat) : e.essenKat === k).forEach(e => {
-        const li = el("li");
-        li.append(el("span", null, e.essenKat + (e.essenText ? ": " + e.essenText : "")), el("span","wer",e.name));
-        ul.appendChild(li);
-      }));
-      buffet.appendChild(ul);
+    const zb = $("#zahlen-box"); zb.textContent = "";
+    if(daten.zusagen > 0){
+      const z = el("div","zahlen");
+      [[daten.zusagen, daten.zusagen === 1 ? "Zusage" : "Zusagen"], [daten.personen, daten.personen === 1 ? "Person" : "Personen"]].forEach(([n, t]) => {
+        const d = el("div"); d.append(el("b", null, String(n)), el("small", null, t)); z.appendChild(d);
+      });
+      zb.appendChild(z);
+    } else {
+      zb.appendChild(el("p","noch-keiner","Noch hat niemand geantwortet. Seid die Ersten!"));
     }
 
-    // Zapfplan + freie Plätze im Formular
-    const bel = belegung(), plan = $("#zapfplan"); plan.textContent = "";
-    C.zapfen.forEach(s => {
-      const namen = bel[s.id], frei = s.max - namen.length;
-      const z = el("div","zapf-zeile");
-      const rechts = el("span","namen-l");
-      rechts.textContent = namen.join(", ");
-      if(frei > 0){ if(namen.length) rechts.append(" · "); rechts.appendChild(el("span","offen", frei + (frei === 1 ? " Platz frei" : " Plätze frei"))); }
-      z.append(el("span",null,s.label), rechts);
-      plan.appendChild(z);
-
-      const box = schichtBox.querySelector('[data-id="'+s.id+'"]'), cb = box.querySelector("input");
-      const ichDrin = (eigen.zapfen || []).includes(s.id);
-      const voll = frei <= 0 && !ichDrin;
-      box.classList.toggle("voll", voll); cb.disabled = voll;
-      box.querySelector(".frei").textContent = voll ? "voll" : frei + " frei";
+    const buffet = $("#buffet"); buffet.textContent = "";
+    const gruppen = buffetGruppen(daten.eintraege);
+    if(!gruppen.length){ buffet.appendChild(el("p","leer","Noch nichts eingetragen.")); }
+    gruppen.forEach(g => {
+      buffet.appendChild(el("p","kat", g.kat));
+      const ul = el("ul","liste");
+      g.gerichte.forEach(x => {
+        const li = el("li"), links = el("span", null, x.text || "ohne genaue Angabe");
+        if(x.namen.length > 1) links.appendChild(el("span","anz", "×" + x.namen.length));
+        li.append(links, el("span","wer", x.namen.join(", ")));
+        ul.appendChild(li);
+      });
+      buffet.appendChild(ul);
     });
+
+    const plan = $("#zapfplan"); plan.textContent = "";
+    C.zapfen.forEach(s => {
+      const wer = daten.eintraege.filter(e => (e.zapfen || {})[s.id]).map(e => e.name + " (" + e.zapfen[s.id] + ")");
+      const frei = s.max - belegt(s.id);
+      const z = el("div","zapf-zeile"), rechts = el("span","namen-l");
+      rechts.textContent = wer.join(", ");
+      if(wer.length) rechts.append(" · ");
+      rechts.appendChild(frei > 0 ? el("span","offen", frei === 1 ? "1 Platz frei" : frei + " Plätze frei") : el("span","zu","voll besetzt"));
+      z.append(el("span", null, s.label), rechts);
+      plan.appendChild(z);
+    });
+    zapfAktualisieren();
   }
 
-  function meldung(text, ok){
-    const m = $("#meldung"); m.className = "meldung " + (ok ? "ok" : "fehler"); m.textContent = text;
-  }
+  function meldung(text){ $("#meldung").className = "meldung fehler"; $("#meldung").textContent = text; }
 
   $("#form").addEventListener("submit", async ev => {
     ev.preventDefault();
-    const name = $("#name").value.trim();
-    if(name.length < 2){ meldung("Bitte tragt euren Namen ein.", false); $("#name").focus(); return; }
-    const status = $("#s-nein").checked ? "absage" : "zusage";
-    const zusage = status === "zusage";
+    $("#meldung").textContent = "";
+    const name = namenText(alleNamen());
+    const gewaehlt = $("#s-ja").checked || $("#s-nein").checked;
+    let erstesFeld = null;
+    if(name.length < 2){ $("#namen-feld").classList.add("ungueltig"); fehler("name", true); erstesFeld = $("#name"); }
+    if(!gewaehlt){ $("#wahl").classList.add("ungueltig"); fehler("status", true); erstesFeld = erstesFeld || $("#s-ja"); }
+    if(erstesFeld){ erstesFeld.focus(); erstesFeld.closest("fieldset, form").scrollIntoView({block:"center"}); return; }
+
+    const zusage = $("#s-ja").checked;
+    const zapfen = {};
+    if(zusage) C.zapfen.forEach(s => { if(zapfWahl[s.id]) zapfen[s.id] = zapfWahl[s.id]; });
     const payload = {
-      id: eigen.id, name, status,
+      id: eigen.id, name, status: zusage ? "zusage" : "absage",
       personen: zusage ? Math.min(10, Math.max(1, +$("#personen").value || 1)) : 0,
-      essenKat: zusage && $("#essen-ja").checked ? kat.value : "",
-      essenText: zusage && $("#essen-ja").checked ? $("#essenText").value.trim() : "",
-      zapfen: zusage ? [...schichtBox.querySelectorAll("input:checked")].map(c => c.value) : [],
+      essen: zusage ? gerichteLesen() : [],
+      zapfen,
       nachricht: $("#nachricht").value.trim()
     };
-    const btn = $("#senden"); btn.disabled = true; btn.textContent = "Wird gesendet ...";
+    const btn = $("#senden"), alt = btn.textContent; btn.disabled = true; btn.textContent = "Wird gesendet ...";
     try{
       const r = await senden(payload);
       if(!r.ok) throw new Error(r.error || "Unbekannter Fehler");
-      eigen = payload; localStorage.setItem(KEY, JSON.stringify(eigen));
+      eigen = Object.assign(payload, { erst: r.erst || eigen.erst });
+      localStorage.setItem(KEY, JSON.stringify(eigen));
       daten = r.data; zeigen();
-      meldung(zusage ? "Danke, " + name + "! Wir freuen uns riesig auf euch. 🥂" : "Schade, dass ihr nicht könnt. Danke fürs Bescheidsagen!", true);
-      btn.textContent = "Eintrag ändern";
+      btn.textContent = "Änderung speichern";
+      bestaetigungZeigen(true);
     }catch(e){
-      meldung(e.message.includes("fetch") ? "Senden hat nicht geklappt. Bitte prüft eure Internetverbindung und versucht es nochmal." : e.message, false);
-      btn.textContent = eigen.name ? "Eintrag ändern" : "Absenden";
+      meldung(e.message.includes("fetch") ? "Senden hat nicht geklappt. Bitte prüft eure Internetverbindung und versucht es nochmal." : e.message);
+      btn.textContent = alt;
     }finally{ btn.disabled = false; }
   });
 
   laden();
+
+  // ---------- Einwegkamera ----------
+  const K = C.kamera, KAMERA_KEY = "polterabend-kamera";
+  const admin = JSON.parse(localStorage.getItem("polterabend-admin") || "null");
+  const testModus = !!(admin && admin.rolle === "Brautpaar");
+  const jetzt = new Date(), offen = jetzt >= new Date(K.ab) && jetzt <= new Date(K.bis);
+  let kameraId = localStorage.getItem(KAMERA_KEY) || (eigen.name ? eigen.id : "");
+  let uebrig = K.fotos;
+
+  function filmZeigen(){
+    const f = $("#film"); f.textContent = "";
+    for(let i = 0; i < K.fotos; i++){ const s = el("span"); if(i >= uebrig) s.className = "voll"; f.appendChild(s); }
+    $("#film-zahl").textContent = uebrig > 0 ? (uebrig === 1 ? "Noch 1 Bild auf dem Film" : "Noch " + uebrig + " Bilder auf dem Film") : "Film voll. Danke fürs Knipsen!";
+    $("#ausloeser").disabled = uebrig <= 0;
+  }
+  function kameraBereit(){ $("#kamera-name").hidden = true; $("#kamera-bereit").hidden = false; filmZeigen(); }
+
+  async function kameraStart(){
+    if(DEMO || !(offen || testModus)) return;
+    $("#kamera").hidden = false; $("#kamera-test").hidden = !testModus;
+    $("#hero-aktion").textContent = "Zur Einwegkamera"; $("#hero-aktion").href = "#kamera";
+    if(kameraId){
+      try{
+        const j = await (await fetch(C.SCRIPT_URL + "?kamera=" + encodeURIComponent(kameraId))).json();
+        if(j.ok && j.berechtigt){ uebrig = j.uebrig; return kameraBereit(); }
+      }catch(e){}
+    }
+    if(testModus) return kameraBereit();
+    $("#kamera-name").hidden = false;
+  }
+
+  $("#kamera-name-los").addEventListener("click", async () => {
+    const name = $("#kamera-name-feld").value.trim(), st = $("#kamera-status");
+    if(name.length < 2){ st.textContent = "Bitte tragt euren Namen ein."; return; }
+    st.textContent = "Suche euren Film ...";
+    try{
+      const j = await (await fetch(C.SCRIPT_URL, { method:"POST", body: JSON.stringify({ aktion:"kameraName", name }) })).json();
+      if(!j.ok){ st.textContent = j.error; return; }
+      kameraId = j.id; localStorage.setItem(KAMERA_KEY, kameraId); uebrig = j.uebrig;
+      st.textContent = "Gefunden, " + j.name + ". Viel Spaß beim Knipsen!"; kameraBereit();
+    }catch(e){ st.textContent = "Das hat nicht geklappt. Bitte prüft eure Internetverbindung."; }
+  });
+
+  $("#ausloeser").addEventListener("click", () => $("#kamera-datei").click());
+  $("#kamera-datei").addEventListener("change", async e => {
+    const datei = e.target.files && e.target.files[0]; e.target.value = "";
+    if(!datei) return;
+    const st = $("#kamera-status"); $("#ausloeser").disabled = true; st.textContent = "Klick. Film wird weitergespult ...";
+    try{
+      const bild = await filmLook(datei);
+      const j = await (await fetch(C.SCRIPT_URL, { method:"POST", body: JSON.stringify({ aktion:"foto", id: kameraId, key: testModus ? admin.key : undefined, bild }) })).json();
+      if(!j.ok){ st.textContent = j.error; if(j.uebrig === 0){ uebrig = 0; filmZeigen(); } return; }
+      uebrig = j.uebrig; filmZeigen();
+      st.textContent = uebrig > 0 ? "Im Kasten. Entwickelt wird nach der Feier." : "Das war euer letztes Bild. Entwickelt wird nach der Feier.";
+    }catch(err){ st.textContent = "Das Bild ist nicht angekommen. Bitte versucht es nochmal."; }
+    finally{ $("#ausloeser").disabled = uebrig <= 0; }
+  });
+
+  // Film-Look: warm, Körnung, dunkle Ecken, Datumsstempel wie bei einer Einwegkamera
+  async function filmLook(datei){
+    const url = URL.createObjectURL(datei);
+    const img = await new Promise((ok, nein) => { const i = new Image(); i.onload = () => ok(i); i.onerror = nein; i.src = url; });
+    const max = 1600, f = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.round(img.naturalWidth * f), h = Math.round(img.naturalHeight * f);
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d");
+    x.filter = "sepia(.22) saturate(1.18) contrast(1.08) brightness(1.04)";
+    x.drawImage(img, 0, 0, w, h); x.filter = "none";
+    URL.revokeObjectURL(url);
+    x.globalCompositeOperation = "soft-light"; x.fillStyle = "rgba(255,160,80,.35)"; x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = "multiply";
+    const v = x.createRadialGradient(w/2, h/2, Math.min(w,h)*.35, w/2, h/2, Math.max(w,h)*.75);
+    v.addColorStop(0, "rgba(255,255,255,1)"); v.addColorStop(1, "rgba(70,50,35,1)");
+    x.fillStyle = v; x.fillRect(0, 0, w, h);
+    const n = document.createElement("canvas"); n.width = n.height = 160;
+    const nx = n.getContext("2d"), d = nx.createImageData(160, 160);
+    for(let i = 0; i < d.data.length; i += 4){ const g = 128 + (Math.random() - .5) * 90; d.data[i] = d.data[i+1] = d.data[i+2] = g; d.data[i+3] = 40; }
+    nx.putImageData(d, 0, 0);
+    x.globalCompositeOperation = "overlay"; x.fillStyle = x.createPattern(n, "repeat"); x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = "source-over";
+    const fs = Math.round(Math.min(w, h) * .045);
+    x.font = "bold " + fs + "px 'Courier New', monospace"; x.textAlign = "right"; x.textBaseline = "bottom";
+    x.shadowColor = "rgba(255,90,20,.9)"; x.shadowBlur = fs * .4; x.fillStyle = "#ff8a3a";
+    x.fillText(K.stempel, w - fs * 1.2, h - fs * .9);
+    return c.toDataURL("image/jpeg", .85);
+  }
+
+  kameraStart();
 })();
 </script>
 </body>
