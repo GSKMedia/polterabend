@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Polterabend · Alina + Gino</title>
+<meta name="description" content="Samstag, 15. Mai 2027 ab 18:00 Uhr · Münsterstr. 99, Münster. Hier könnt ihr zu- oder absagen und euch fürs Buffet oder zum Zapfen eintragen.">
+<!-- Für die WhatsApp-Vorschau: nach dem Hochladen die volle Adresse eintragen, z. B. https://DEINNAME.github.io/polterabend/einladung.png -->
+<meta property="og:title" content="Polterabend · Alina + Gino">
+<meta property="og:description" content="15. Mai 2027 ab 18:00 Uhr · Bitte meldet euch hier an.">
+<meta property="og:image" content="https://gskmedia.github.io/polterabend/einladung.png">
+<meta property="og:url" content="https://gskmedia.github.io/polterabend/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f5f2ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@200;300;400;600&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* --gold ist die Akzentfarbe (Schriftzug "Polterabend", Überschriften). Hier ändern, wenn die Farbe feststeht. */
+    --paper:#f5f2ec; --card:#fffdf9; --ink:#2a2a28; --soft:#6d6a64; --line:#d9d3c7;
+    --gold:#a88b4c; --gold-soft:#efe6d2; --ok:#5d7a5a; --no:#9a5b52;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Josefin Sans",system-ui,sans-serif;font-weight:300;color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased}
+  img{display:block;max-width:100%}
+
+  /* ---------- Hero (wie die Save-the-Date-Karte) ---------- */
+  .hero{max-width:720px;margin:0 auto;padding:clamp(12px,4vw,32px)}
+  .karte{background:var(--card);box-shadow:0 18px 50px -24px rgba(40,35,25,.35);border-radius:4px;overflow:hidden}
+  .foto{position:relative;aspect-ratio:4/3;background:#cfcac1;overflow:hidden}
+  .foto img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.02) brightness(1.02)}
+  .foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.28))}
+  .ziffern{position:absolute;left:0;right:0;bottom:4%;z-index:1;display:flex;justify-content:space-around;padding:0 6%;
+    font-weight:200;color:#fff;font-size:clamp(54px,15vw,112px);line-height:1;letter-spacing:.02em}
+  .karte-text{text-align:center;padding:clamp(26px,6vw,44px) 24px clamp(30px,6vw,48px)}
+  .namen{font-weight:300;font-size:clamp(30px,8vw,50px);letter-spacing:.08em;text-transform:uppercase}
+  .namen-linie{width:min(70%,380px);height:1px;background:var(--ink);margin:10px auto 14px;opacity:.75}
+  .script{font-family:"Great Vibes",cursive;font-weight:400;font-size:clamp(46px,12vw,72px);line-height:1.1;color:var(--gold);margin:6px 0 10px}
+  .eckdaten{font-size:clamp(15px,4vw,18px);letter-spacing:.14em;text-transform:uppercase;line-height:1.9}
+  .eckdaten strong{font-weight:600}
+
+  /* ---------- Inhalt ---------- */
+  main{max-width:720px;margin:0 auto;padding:0 clamp(12px,4vw,32px) 60px}
+  section{background:var(--card);border-radius:var(--radius);padding:clamp(22px,5vw,36px);margin-top:18px;box-shadow:0 10px 30px -22px rgba(40,35,25,.35)}
+  h2{font-weight:400;font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;text-align:center}
+  h3{font-weight:600;font-size:15px;letter-spacing:.06em;margin:20px 0 8px}
+  p{margin-bottom:10px}
+  .intro{text-align:center;font-size:18px}
+  .intro p{max-width:34em;margin:0 auto 12px}
+  .hinweis{display:flex;gap:12px;align-items:flex-start;background:var(--gold-soft);border-radius:10px;padding:14px 16px;font-size:15px;margin-top:16px;text-align:left}
+  .hinweis span{font-size:22px;line-height:1}
+
+  .infos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;text-align:center}
+  .info{border:1px solid var(--line);border-radius:10px;padding:16px 12px}
+  .info small{display:block;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
+  .info b{font-weight:400;font-size:17px}
+  .knoepfe{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+  .countdown{text-align:center;color:var(--soft);font-size:14px;letter-spacing:.08em;margin-top:14px}
+
+  /* ---------- Formular ---------- */
+  label.feld{display:block;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);margin:18px 0 6px}
+  input[type=text],input[type=number],select,textarea{width:100%;font:inherit;font-weight:400;font-size:17px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;outline:none;transition:border-color .2s}
+  input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+  textarea{min-height:80px;resize:vertical}
+  .wahl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .wahl input{position:absolute;opacity:0;pointer-events:none}
+  .wahl label{display:block;text-align:center;border:1px solid var(--line);border-radius:10px;padding:14px 8px;cursor:pointer;font-weight:400;transition:all .2s}
+  .wahl input:checked+label{border-color:var(--ink);background:var(--ink);color:#fff}
+  .wahl input:focus-visible+label{outline:2px solid var(--gold);outline-offset:2px}
+  .stepper{display:flex;align-items:center;gap:10px}
+  .stepper button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px;cursor:pointer;color:var(--ink)}
+  .stepper input{width:80px;text-align:center}
+  .nur-zusage{transition:opacity .25s}
+  .nur-zusage[hidden]{display:none}
+  .schichten{display:grid;gap:8px}
+  .schicht{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer}
+  .schicht input{width:20px;height:20px;accent-color:var(--ink);flex:none}
+  .schicht .zeit{flex:1;font-weight:400}
+  .schicht .frei{font-size:13px;color:var(--soft)}
+  .schicht.voll{opacity:.5;cursor:not-allowed}
+  .schicht:has(input:checked){border-color:var(--ink)}
+  .ja-nein{display:flex;align-items:center;gap:10px;font-weight:400;cursor:pointer;margin-top:6px}
+  .ja-nein input{width:20px;height:20px;accent-color:var(--ink)}
+  .essen-felder{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:10px}
+  @media (max-width:520px){.essen-felder{grid-template-columns:1fr}}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:400;font-size:14px;letter-spacing:.18em;text-transform:uppercase;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--ink);border-radius:999px;padding:12px 22px;cursor:pointer;transition:all .2s}
+  .btn:hover{background:var(--ink);color:#fff}
+  .btn.voll{background:var(--ink);color:#fff;width:100%;margin-top:26px;padding:16px}
+  .btn.voll:hover{background:#000}
+  .btn:disabled{opacity:.5;cursor:wait}
+  .meldung{margin-top:14px;padding:14px 16px;border-radius:10px;font-weight:400;text-align:center}
+  .meldung.ok{background:#e6eee4;color:var(--ok)}
+  .meldung.fehler{background:#f3e3e0;color:var(--no)}
+  .demo{font-size:13px;color:var(--no);text-align:center;margin-top:10px}
+
+  /* ---------- Listen ---------- */
+  .zahlen{display:flex;justify-content:center;gap:28px;text-align:center;margin-bottom:8px}
+  .zahlen b{display:block;font-weight:200;font-size:44px;line-height:1.1}
+  .zahlen small{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
+  ul.liste{list-style:none}
+  ul.liste li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+  ul.liste li:last-child{border-bottom:0}
+  ul.liste .wer{color:var(--soft);text-align:right}
+  .leer{color:var(--soft);font-style:italic}
+  .zapf-zeile{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .zapf-zeile:last-child{border-bottom:0}
+  .zapf-zeile .namen-l{text-align:right;color:var(--soft)}
+  .zapf-zeile .offen{color:var(--gold)}
+
+  footer{text-align:center;padding:10px 20px 50px;color:var(--soft)}
+  footer .script{font-size:clamp(34px,9vw,46px)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="karte">
+    <div class="foto">
+      <!-- Foto vom Standesamt: einfach als foto.jpg in diesen Ordner legen (Querformat sieht am besten aus) -->
+      <img src="foto.jpg" alt="Alina und Gino" onerror="this.style.display='none'">
+      <div class="ziffern" aria-hidden="true"><span>15</span><span>05</span><span>27</span></div>
+    </div>
+    <div class="karte-text">
+      <div class="namen" data-cfg="paar">Alina + Gino</div>
+      <div class="namen-linie"></div>
+      <div class="script">Polterabend</div>
+      <div class="eckdaten">
+        <span data-cfg="datumText">Samstag, 15. Mai 2027</span><br>
+        <strong data-cfg="uhrzeit">ab 18:00 Uhr</strong>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <h2>Ihr seid herzlich eingeladen</h2>
+    <p>Wir haben standesamtlich Ja gesagt und jetzt wird gepoltert!</p>
+    <p>Feiert mit uns einen ausgelassenen Abend mit Scherben, Essen, kühlen Getränken und all unseren Lieblingsmenschen.</p>
+    <div class="hinweis"><span>🍽️</span><div><b>Polter-Regel:</b> Bringt gern altes Porzellan, Keramik oder Steingut mit. Bitte kein Glas und keine Spiegel, die bringen bekanntlich Pech.</div></div>
+  </section>
+
+  <section>
+    <h2>Wann &amp; Wo</h2>
+    <div class="infos">
+      <div class="info"><small>Datum</small><b data-cfg="datumText">Samstag, 15. Mai 2027</b></div>
+      <div class="info"><small>Beginn</small><b data-cfg="uhrzeit">ab 18:00 Uhr</b></div>
+      <div class="info"><small>Adresse</small><b><span data-cfg="adresse">Münsterstr. 99</span><br><span data-cfg="ort">48155 Münster</span></b></div>
+    </div>
+    <div class="knoepfe">
+      <a class="btn" id="maps" target="_blank" rel="noopener">Route planen</a>
+      <button class="btn" id="kalender" type="button">In den Kalender</button>
+    </div>
+    <div class="countdown" id="countdown"></div>
+  </section>
+
+  <section id="anmeldung">
+    <h2>Anmeldung</h2>
+    <p style="text-align:center">Bitte sagt uns bis zum <b data-cfg="anmeldenBis">1. Mai 2027</b> Bescheid, ob ihr dabei seid.</p>
+    <form id="form" novalidate>
+      <label class="feld" for="name">Euer Name</label>
+      <input type="text" id="name" name="name" maxlength="60" autocomplete="name" placeholder="z. B. Lisa &amp; Tom Müller" required>
+
+      <label class="feld">Seid ihr dabei?</label>
+      <div class="wahl">
+        <input type="radio" name="status" id="s-ja" value="zusage" checked><label for="s-ja">Wir kommen 🥂</label>
+        <input type="radio" name="status" id="s-nein" value="absage"><label for="s-nein">Leider nicht</label>
+      </div>
+
+      <div class="nur-zusage" id="zusage-teil">
+        <label class="feld" for="personen">Wie viele Personen?</label>
+        <div class="stepper">
+          <button type="button" data-step="-1" aria-label="weniger">−</button>
+          <input type="number" id="personen" name="personen" min="1" max="10" value="1" inputmode="numeric">
+          <button type="button" data-step="1" aria-label="mehr">+</button>
+        </div>
+
+        <label class="feld">Buffet</label>
+        <label class="ja-nein"><input type="checkbox" id="essen-ja"> Ich bringe etwas fürs Buffet mit</label>
+        <div class="essen-felder" id="essen-felder" hidden>
+          <select id="essenKat" aria-label="Kategorie"></select>
+          <input type="text" id="essenText" maxlength="80" placeholder="Was genau? z. B. Nudelsalat">
+        </div>
+
+        <label class="feld">Zapfen</label>
+        <p style="font-size:15px;color:var(--soft)">Wer mag eine Schicht am Zapfhahn übernehmen? Mehrere Schichten sind möglich.</p>
+        <div class="schichten" id="schichten"></div>
+      </div>
+
+      <label class="feld" for="nachricht">Nachricht an uns (optional)</label>
+      <textarea id="nachricht" maxlength="300" placeholder="Unverträglichkeiten, Grüße, ..."></textarea>
+
+      <button class="btn voll" type="submit" id="senden">Absenden</button>
+      <div id="meldung" role="status" aria-live="polite"></div>
+      <div class="demo" id="demo" hidden>Demo-Modus: Es ist noch keine Google-Tabelle verbunden, Einträge bleiben nur in diesem Browser.</div>
+    </form>
+  </section>
+
+  <section>
+    <h2>Wer ist dabei</h2>
+    <div class="zahlen">
+      <div><b id="n-zusagen">0</b><small>Zusagen</small></div>
+      <div><b id="n-personen">0</b><small>Personen</small></div>
+    </div>
+
+    <h3>Das Buffet bisher</h3>
+    <p style="font-size:14px;color:var(--soft)">Damit nicht fünf Nudelsalate kommen 😉</p>
+    <div id="buffet"></div>
+
+    <h3>Zapfplan</h3>
+    <div id="zapfplan"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="script">Wir freuen uns auf euch!</div>
+  <div data-cfg="paar" style="letter-spacing:.2em;text-transform:uppercase;margin-top:8px">Alina + Gino</div>
+</footer>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  const C = window.POLTER_CONFIG;
+  const DEMO = !C.SCRIPT_URL;
+  const $ = s => document.querySelector(s);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; };
+
+  // ---------- Konfig-Texte einsetzen ----------
+  document.querySelectorAll("[data-cfg]").forEach(n => { const v = C[n.dataset.cfg]; if(v) n.textContent = v; });
+  const adr = C.adresse + ", " + C.ort;
+  $("#maps").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(adr);
+
+  // ---------- Countdown ----------
+  const start = new Date(C.datumISO);
+  function countdown(){
+    const t = Math.ceil((start - new Date()) / 86400000);
+    $("#countdown").textContent = t > 1 ? "Noch " + t + " Tage" : t === 1 ? "Morgen ist es so weit!" : t === 0 ? "Heute wird gepoltert!" : "";
+  }
+  countdown();
+
+  // ---------- Kalender (.ics) ----------
+  $("#kalender").addEventListener("click", () => {
+    const f = d => d.getFullYear() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0") + "T" + String(d.getHours()).padStart(2,"0") + String(d.getMinutes()).padStart(2,"0") + "00";
+    const ende = new Date(start.getTime() + 7 * 3600000);
+    const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Polterabend//DE","BEGIN:VEVENT",
+      "UID:polterabend-" + f(start) + "@alina-gino","DTSTAMP:" + f(new Date()),
+      "DTSTART;TZID=Europe/Berlin:" + f(start),"DTEND;TZID=Europe/Berlin:" + f(ende),
+      "SUMMARY:Polterabend " + C.paar,"LOCATION:" + adr.replace(/,/g,"\\,"),
+      "END:VEVENT","END:VCALENDAR"].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([ics], {type:"text/calendar"}));
+    a.download = "polterabend.ics"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+
+  // ---------- Formular aufbauen ----------
+  const kat = $("#essenKat");
+  C.essen.forEach(k => kat.appendChild(new Option(k, k)));
+  const schichtBox = $("#schichten");
+  C.zapfen.forEach(s => {
+    const l = el("label","schicht"); l.dataset.id = s.id;
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.value = s.id; cb.name = "zapfen";
+    l.append(cb, el("span","zeit",s.label), el("span","frei",""));
+    schichtBox.appendChild(l);
+  });
+
+  const zusageTeil = $("#zusage-teil");
+  document.querySelectorAll("input[name=status]").forEach(r => r.addEventListener("change", () => {
+    zusageTeil.hidden = $("#s-nein").checked;
+  }));
+  $("#essen-ja").addEventListener("change", e => { $("#essen-felder").hidden = !e.target.checked; });
+  document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => {
+    const p = $("#personen"); p.value = Math.min(10, Math.max(1, (+p.value || 1) + +b.dataset.step));
+  }));
+
+  // ---------- Eigener Eintrag (zum späteren Ändern auf demselben Handy) ----------
+  const KEY = "polterabend-eintrag";
+  let eigen = JSON.parse(localStorage.getItem(KEY) || "null");
+  if(!eigen) eigen = { id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)) };
+  if(eigen.name){
+    $("#name").value = eigen.name;
+    $(eigen.status === "absage" ? "#s-nein" : "#s-ja").checked = true;
+    zusageTeil.hidden = eigen.status === "absage";
+    $("#personen").value = eigen.personen || 1;
+    if(eigen.essenKat){ $("#essen-ja").checked = true; $("#essen-felder").hidden = false; kat.value = eigen.essenKat; $("#essenText").value = eigen.essenText || ""; }
+    (eigen.zapfen || []).forEach(id => { const cb = schichtBox.querySelector('input[value="'+id+'"]'); if(cb) cb.checked = true; });
+    $("#nachricht").value = eigen.nachricht || "";
+    $("#senden").textContent = "Eintrag ändern";
+  }
+
+  // ---------- Daten laden / senden ----------
+  let daten = { eintraege: [], zusagen: 0, personen: 0 };
+
+  function demoAlle(){ return JSON.parse(localStorage.getItem("polterabend-demo") || "[]"); }
+  function demoAuswerten(rows){
+    const z = rows.filter(r => r.status === "zusage");
+    return { eintraege: z.map(r => ({ name:r.name, personen:r.personen, essenKat:r.essenKat, essenText:r.essenText, zapfen:r.zapfen })),
+             zusagen: z.length, personen: z.reduce((s,r) => s + (+r.personen || 0), 0) };
+  }
+
+  async function laden(){
+    if(DEMO){ daten = demoAuswerten(demoAlle()); $("#demo").hidden = false; return zeigen(); }
+    try{
+      const r = await fetch(C.SCRIPT_URL + "?t=" + Date.now());
+      const j = await r.json();
+      if(j.ok){ daten = j.data; zeigen(); }
+    }catch(e){ /* Liste bleibt leer, Formular funktioniert trotzdem */ }
+  }
+
+  async function senden(payload){
+    if(DEMO){
+      const rows = demoAlle();
+      const i = rows.findIndex(r => r.id === payload.id);
+      if(i < 0 && rows.some(r => r.name.toLowerCase() === payload.name.toLowerCase())) return { ok:false, error:"Dieser Name ist schon eingetragen. Bitte ergänzt z. B. den Nachnamen." };
+      if(i >= 0) rows[i] = payload; else rows.push(payload);
+      localStorage.setItem("polterabend-demo", JSON.stringify(rows));
+      return { ok:true, data: demoAuswerten(rows) };
+    }
+    const r = await fetch(C.SCRIPT_URL, { method:"POST", body: JSON.stringify(payload) });
+    return r.json();
+  }
+
+  function belegung(){
+    const m = {}; C.zapfen.forEach(s => m[s.id] = []);
+    daten.eintraege.forEach(e => (e.zapfen || []).forEach(id => { if(m[id]) m[id].push(e.name); }));
+    return m;
+  }
+
+  function zeigen(){
+    $("#n-zusagen").textContent = daten.zusagen;
+    $("#n-personen").textContent = daten.personen;
+
+    // Buffet nach Kategorie
+    const buffet = $("#buffet"); buffet.textContent = "";
+    const mitEssen = daten.eintraege.filter(e => e.essenKat);
+    if(!mitEssen.length){ buffet.appendChild(el("p","leer","Noch nichts eingetragen. Seid die Ersten!")); }
+    else{
+      const ul = el("ul","liste");
+      C.essen.concat(["_rest"]).forEach(k => mitEssen.filter(e => k === "_rest" ? !C.essen.includes(e.essenKat) : e.essenKat === k).forEach(e => {
+        const li = el("li");
+        li.append(el("span", null, e.essenKat + (e.essenText ? ": " + e.essenText : "")), el("span","wer",e.name));
+        ul.appendChild(li);
+      }));
+      buffet.appendChild(ul);
+    }
+
+    // Zapfplan + freie Plätze im Formular
+    const bel = belegung(), plan = $("#zapfplan"); plan.textContent = "";
+    C.zapfen.forEach(s => {
+      const namen = bel[s.id], frei = s.max - namen.length;
+      const z = el("div","zapf-zeile");
+      const rechts = el("span","namen-l");
+      rechts.textContent = namen.join(", ");
+      if(frei > 0){ if(namen.length) rechts.append(" · "); rechts.appendChild(el("span","offen", frei + (frei === 1 ? " Platz frei" : " Plätze frei"))); }
+      z.append(el("span",null,s.label), rechts);
+      plan.appendChild(z);
+
+      const box = schichtBox.querySelector('[data-id="'+s.id+'"]'), cb = box.querySelector("input");
+      const ichDrin = (eigen.zapfen || []).includes(s.id);
+      const voll = frei <= 0 && !ichDrin;
+      box.classList.toggle("voll", voll); cb.disabled = voll;
+      box.querySelector(".frei").textContent = voll ? "voll" : frei + " frei";
+    });
+  }
+
+  function meldung(text, ok){
+    const m = $("#meldung"); m.className = "meldung " + (ok ? "ok" : "fehler"); m.textContent = text;
+  }
+
+  $("#form").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const name = $("#name").value.trim();
+    if(name.length < 2){ meldung("Bitte tragt euren Namen ein.", false); $("#name").focus(); return; }
+    const status = $("#s-nein").checked ? "absage" : "zusage";
+    const zusage = status === "zusage";
+    const payload = {
+      id: eigen.id, name, status,
+      personen: zusage ? Math.min(10, Math.max(1, +$("#personen").value || 1)) : 0,
+      essenKat: zusage && $("#essen-ja").checked ? kat.value : "",
+      essenText: zusage && $("#essen-ja").checked ? $("#essenText").value.trim() : "",
+      zapfen: zusage ? [...schichtBox.querySelectorAll("input:checked")].map(c => c.value) : [],
+      nachricht: $("#nachricht").value.trim()
+    };
+    const btn = $("#senden"); btn.disabled = true; btn.textContent = "Wird gesendet ...";
+    try{
+      const r = await senden(payload);
+      if(!r.ok) throw new Error(r.error || "Unbekannter Fehler");
+      eigen = payload; localStorage.setItem(KEY, JSON.stringify(eigen));
+      daten = r.data; zeigen();
+      meldung(zusage ? "Danke, " + name + "! Wir freuen uns riesig auf euch. 🥂" : "Schade, dass ihr nicht könnt. Danke fürs Bescheidsagen!", true);
+      btn.textContent = "Eintrag ändern";
+    }catch(e){
+      meldung(e.message.includes("fetch") ? "Senden hat nicht geklappt. Bitte prüft eure Internetverbindung und versucht es nochmal." : e.message, false);
+      btn.textContent = eigen.name ? "Eintrag ändern" : "Absenden";
+    }finally{ btn.disabled = false; }
+  });
+
+  laden();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+﻿# Nur die Webseite wird veröffentlicht
+*.gs
+*.ps1
+*.md
+einladung.html
+schriften.html
