@@ -226,6 +226,9 @@
   .sucher .blitz.an{animation:blitz .45s ease-out}
   @keyframes blitz{0%{opacity:.95}100%{opacity:0}}
   .sucher .drehen{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#f5f2ec;display:grid;place-items:center;cursor:pointer}
+  .sucher .blitz-knopf{position:absolute;left:10px;bottom:10px;height:44px;padding:0 14px 0 10px;border-radius:22px;border:0;background:rgba(0,0,0,.45);color:#f5f2ec;display:flex;align-items:center;gap:6px;font:inherit;font-size:14px;cursor:pointer}
+  .sucher .blitz-knopf[aria-pressed="true"]{background:#d2b77a;color:#1f1e1c}
+  .schirm-blitz{position:fixed;inset:0;background:#fff;z-index:9999;pointer-events:none}
   .ausloeser:disabled{opacity:.35;cursor:default}
   .ausloeser svg{width:34px;height:34px;color:#1f1e1c}
   .kamera .status-zeile{min-height:26px;font-size:16px;color:#f5f2ec}
@@ -303,6 +306,9 @@
       <div class="sucher" id="sucher" hidden>
         <video id="sucher-video" playsinline muted autoplay></video>
         <div class="blitz" id="blitz"></div>
+        <button class="blitz-knopf" type="button" id="blitz-knopf" aria-pressed="false" hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></svg><span>Blitz aus</span>
+        </button>
         <button class="drehen" type="button" id="drehen" aria-label="Kamera wechseln">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9.5 12.5a3 3 0 0 1 5-1.5l.5.5M14.5 14a3 3 0 0 1-5 1.5L9 15"/><path d="M15 10.5v1.5h-1.5M9 16.5V15h1.5"/></svg>
         </button>
@@ -310,7 +316,6 @@
       <button class="ausloeser" type="button" id="ausloeser" aria-label="Foto machen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>
       </button>
-      <input type="file" id="kamera-datei" accept="image/*" capture="environment" hidden>
       <div class="teilen" id="kamera-teilen" hidden></div>
     </div>
     <p class="status-zeile" id="kamera-status" role="status" aria-live="polite"></p>
@@ -385,6 +390,12 @@
             <div class="schichten" id="schichten"></div>
             <label class="einspringen"><input type="checkbox" id="einspringen"><span>Wir springen bei Bedarf auch mal kurz ein<small>Zum Beispiel, wenn jemand Pause braucht.</small></span></label>
           </fieldset>
+
+          <fieldset>
+            <legend class="feld">Grillen</legend>
+            <p class="klein">Am Grill stehen pro Stunde zwei Leute. Wie viele von euch grillen mit?</p>
+            <div class="schichten" id="grill-schichten"></div>
+          </fieldset>
         </div>
 
         <label class="feld" for="nachricht">Nachricht an uns <span class="zusatz">(freiwillig)</span></label>
@@ -423,6 +434,9 @@
 
     <h3>Zapfplan</h3>
     <div id="zapfplan" class="zapf-liste"></div>
+
+    <h3>Grillplan</h3>
+    <div id="grillplan" class="zapf-liste"></div>
   </section>
 
   <!-- Galerie: vor der Freigabe ein Hinweis, danach der Weg zu den Fotos -->
@@ -510,15 +524,17 @@
   }
 
   // ---------- Formular: Zapfen (Anzahl pro Schicht) ----------
-  const schichtBox = $("#schichten");
+  // Grill-Schichten laufen technisch genauso wie die Zapf-Schichten (gleiche Speicherung), nur in einem eigenen Block
+  const GRILL = C.grillen || [], ALLE_SCHICHTEN = C.zapfen.concat(GRILL);
   const zapfWahl = {};
-  C.zapfen.forEach(s => {
+  ALLE_SCHICHTEN.forEach(s => {
+    const schichtBox = GRILL.includes(s) ? $("#grill-schichten") : $("#schichten");
     zapfWahl[s.id] = 0;
     const row = el("div","schicht"); row.dataset.id = s.id;
     const links = el("div","zeit"); links.append(el("span", null, s.label), el("span","frei",""));
     const z = el("div","zaehler");
     const minus = el("button", null, "−"); minus.type = "button"; minus.setAttribute("aria-label", "Eine Person weniger um " + s.label);
-    const out = el("output", null, "0"); out.setAttribute("aria-label", "Zapfer um " + s.label);
+    const out = el("output", null, "0"); out.setAttribute("aria-label", (GRILL.includes(s) ? "Am Grill um " : "Zapfer um ") + s.label);
     const plus = el("button", null, "+"); plus.type = "button"; plus.setAttribute("aria-label", "Eine Person mehr um " + s.label);
     minus.addEventListener("click", () => { zapfWahl[s.id] = Math.max(0, zapfWahl[s.id] - 1); zapfAktualisieren(); });
     plus.addEventListener("click", () => { zapfWahl[s.id] = Math.min(zapfMax(s), zapfWahl[s.id] + 1); zapfAktualisieren(); });
@@ -532,8 +548,8 @@
     return Math.max(0, Math.min(personen, frei));
   }
   function zapfAktualisieren(){
-    C.zapfen.forEach(s => {
-      const row = schichtBox.querySelector('[data-id="'+s.id+'"]'), max = zapfMax(s);
+    ALLE_SCHICHTEN.forEach(s => {
+      const row = document.querySelector('[data-id="'+s.id+'"]'), max = zapfMax(s);
       zapfWahl[s.id] = Math.min(zapfWahl[s.id], max);
       const freiGesamt = s.max - belegt(s.id) + (eigen.name && eigen.status === "zusage" ? (eigen.zapfen[s.id] || 0) : 0) - zapfWahl[s.id];
       row.querySelector("output").textContent = zapfWahl[s.id];
@@ -622,7 +638,7 @@
     zusageTeil.hidden = eigen.status === "absage";
     $("#personen").value = eigen.personen || 1; personenGesetzt = true;
     gerichte.textContent = ""; eigen.essen.forEach(g => gerichtZeile(g.kat, g.text)); plusText();
-    C.zapfen.forEach(s => zapfWahl[s.id] = eigen.zapfen[s.id] || 0);
+    ALLE_SCHICHTEN.forEach(s => zapfWahl[s.id] = eigen.zapfen[s.id] || 0);
     zapfAktualisieren();
     $("#einspringen").checked = !!eigen.einspringen;
     $("#nachricht").value = eigen.nachricht || "";
@@ -641,6 +657,8 @@
       zeile("Buffet", eigen.essen.length ? eigen.essen.map(g => g.text ? g.kat + ": " + g.text : g.kat).join(", ") : "nichts eingetragen");
       const z = C.zapfen.filter(s => eigen.zapfen[s.id]).map(s => s.label + " (" + eigen.zapfen[s.id] + ")");
       zeile("Zapfen", (z.length ? z.join(", ") : "keine Schicht") + (eigen.einspringen ? ", springt bei Bedarf ein" : ""));
+      const g = GRILL.filter(s => eigen.zapfen[s.id]).map(s => s.label + " (" + eigen.zapfen[s.id] + ")");
+      if(GRILL.length) zeile("Grillen", g.length ? g.join(", ") : "keine Schicht");
     }
     if(eigen.nachricht) zeile("Nachricht", eigen.nachricht);
     dl.hidden = !dl.children.length;
@@ -745,7 +763,7 @@
       namenSetzen([]); $("#s-ja").checked = $("#s-nein").checked = false; zusageTeil.hidden = true;
       $("#personen").value = 1; personenGesetzt = false;
       gerichte.textContent = ""; plusText();
-      C.zapfen.forEach(x => zapfWahl[x.id] = 0);
+      ALLE_SCHICHTEN.forEach(x => zapfWahl[x.id] = 0);
       $("#einspringen").checked = false;
       $("#nachricht").value = ""; $("#senden").textContent = "Antwort senden";
       $("#bestaetigung").hidden = true; $("#formular").hidden = false;
@@ -816,8 +834,8 @@
       buffet.appendChild(ul);
     });
 
-    const plan = $("#zapfplan"); plan.textContent = "";
-    C.zapfen.forEach(s => {
+    $("#zapfplan").textContent = ""; $("#grillplan").textContent = "";
+    [[C.zapfen, $("#zapfplan")], [GRILL, $("#grillplan")]].forEach(([liste, plan]) => liste.forEach(s => {
       const wer = daten.eintraege.filter(e => (e.zapfen || {})[s.id]).map(e => e.name + " (" + e.zapfen[s.id] + ")");
       const frei = s.max - belegt(s.id);
       const z = el("div","zapf-zeile"), rechts = el("span","namen-l");
@@ -826,7 +844,8 @@
       rechts.appendChild(frei > 0 ? el("span","offen", frei === 1 ? "1 Platz frei" : frei + " Plätze frei") : el("span","zu","voll besetzt"));
       z.append(el("span", null, s.label), rechts);
       plan.appendChild(z);
-    });
+    }));
+    const plan = $("#zapfplan");
     const springer = daten.eintraege.filter(e => e.einspringen).map(e => e.name);
     if(springer.length){ const p = el("p","springer"); p.append(el("b", null, "Springen bei Bedarf ein: "), springer.join(", ")); plan.appendChild(p); }
     zapfAktualisieren();
@@ -846,7 +865,7 @@
 
     const zusage = $("#s-ja").checked;
     const zapfen = {};
-    if(zusage) C.zapfen.forEach(s => { if(zapfWahl[s.id]) zapfen[s.id] = zapfWahl[s.id]; });
+    if(zusage) ALLE_SCHICHTEN.forEach(s => { if(zapfWahl[s.id]) zapfen[s.id] = zapfWahl[s.id]; });
     const payload = {
       id: eigen.id, name, status: zusage ? "zusage" : "absage",
       personen: zusage ? Math.min(10, Math.max(1, +$("#personen").value || 1)) : 0,
@@ -882,7 +901,7 @@
   const jetzt = new Date(), offen = jetzt >= new Date(K.ab) && jetzt <= new Date(K.bis);
   const linkFilm = (location.hash.match(/^#film=([\w.-]+)$/) || [])[1];
   if(linkFilm){ localStorage.setItem(KAMERA_KEY, linkFilm); history.replaceState(null, "", location.pathname + location.search); }
-  let filme = [], aktiv = 0, uebrig = K.fotos;
+  let filme = [], aktiv = 0, uebrig = K.fotos, kameraQuelle = "", sendet = false;
 
   function werZeigen(){
     const box = $("#wk-namen"); box.textContent = "";
@@ -932,7 +951,12 @@
     $("#hero-aktion").textContent = "Zur Einwegkamera"; $("#hero-aktion").href = "#kamera";
     const quelle = linkFilm || (eigen.name ? eigen.id : "") || localStorage.getItem(KAMERA_KEY);
     if(quelle){
-      try{ const j = await filmeHolen(quelle); if(j) return kameraBereit(j); }catch(e){}
+      try{ const j = await filmeHolen(quelle); if(j){ kameraQuelle = quelle; return kameraBereit(j); } }catch(e){}
+      if(linkFilm){
+        // Ein Film-Link, der nicht (mehr) passt: nicht still auf einen anderen Film ausweichen
+        localStorage.removeItem(KAMERA_KEY);
+        $("#kamera-status").textContent = "Dieser Film-Link gilt nicht. Fragt bitte bei der Person nach, die euch angemeldet hat.";
+      }
     }
     if(testModus) return kameraBereit(null);
     $("#kamera-name").hidden = false;
@@ -945,7 +969,7 @@
     try{
       const j = await (await fetch(C.SCRIPT_URL, { method:"POST", body: JSON.stringify({ aktion:"kameraName", name }) })).json();
       if(!j.ok){ st.textContent = j.error; return; }
-      localStorage.setItem(KAMERA_KEY, j.film);
+      localStorage.setItem(KAMERA_KEY, j.film); kameraQuelle = j.film;
       st.textContent = "Gefunden, " + j.name + ". Viel Spaß beim Knipsen!";
       kameraBereit({ besitzer: false, filme: [{ film: j.film, name: j.name, uebrig: j.uebrig }] });
     }catch(e){ st.textContent = "Das hat nicht geklappt. Bitte prüft eure Internetverbindung."; }
@@ -966,6 +990,21 @@
     const j = await (await fetch(C.SCRIPT_URL + "?kamera=" + encodeURIComponent(code))).json();
     return j.ok && j.berechtigt && j.filme && j.filme.length ? j : null;
   }
+  // Zähler aktuell halten: knipst jemand über einen geteilten Link, sieht man das auch hier
+  async function filmeAuffrischen(){
+    if(!kameraQuelle || sendet || DEMO || $("#kamera-bereit").hidden) return;
+    try{
+      const j = await filmeHolen(kameraQuelle);
+      if(!j || sendet) return;
+      j.filme.forEach(n => { const f = filme.find(x => x.film === n.film); if(f) f.uebrig = n.uebrig; });
+      if(filme[aktiv]) uebrig = filme[aktiv].uebrig;
+      werZeigen(); filmZeigen();
+    }catch(e){}
+  }
+  document.addEventListener("visibilitychange", () => { if(!document.hidden) filmeAuffrischen(); });
+  window.addEventListener("focus", filmeAuffrischen);
+  setInterval(() => { if(!document.hidden) filmeAuffrischen(); }, 30000);
+
   function teilenZeigen(box, liste){
     box.textContent = ""; box.hidden = !liste.length;
     if(!liste.length) return;
@@ -992,16 +1031,59 @@
   }
 
   // Sucher direkt auf der Seite: Auslöser drücken, fertig. Kein Ansehen, kein Wiederholen.
-  // Ohne Kamerazugriff (oder wenn er abgelehnt wird) fällt es auf die Kamera-App des Handys zurück.
-  let strom = null, selfie = false, ohneSucher = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  // Bewusst KEIN Rückfall auf die Kamera-App des Handys (dort könnte man Bilder ansehen und wiederholen).
+  // Geht der Sucher nicht (App-Browser von WhatsApp, Instagram usw. oder Zugriff abgelehnt), gibt es einen Hinweis.
+  let strom = null, selfie = false;
+  const ohneSucher = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  function sucherHinweis(abgelehnt){
+    const st = $("#kamera-status"); st.textContent = "";
+    if(abgelehnt){
+      st.append("Ohne Kamerazugriff geht es leider nicht. Erlaubt ihn bitte für diese Seite (iPhone: „aA“ links in der Adresszeile, dann Website-Einstellungen, Kamera: Erlauben) und tippt nochmal auf den Auslöser.");
+      return;
+    }
+    st.append(abgelehnt === null
+      ? "Die Kamera ließ sich nicht starten. Schließt andere Apps, die gerade die Kamera nutzen, und tippt nochmal. Klappt es weiter nicht, öffnet die Seite in Safari oder Chrome. "
+      : "In diesem App-Browser geht die Kamera nicht. Öffnet die Seite bitte in Safari oder Chrome, zum Beispiel über das Menü (⋯) und „Im Browser öffnen“. ");
+    const b = el("button", "link-knopf", "Link kopieren"); b.type = "button";
+    b.addEventListener("click", async () => {
+      const url = location.origin + location.pathname + (filme[aktiv] ? "#film=" + filme[aktiv].film : "");
+      try{ await navigator.clipboard.writeText(url); b.textContent = "Kopiert. Jetzt im Browser einfügen"; }
+      catch(e){ window.prompt("Link kopieren:", url); }
+    });
+    st.appendChild(b);
+  }
   const video = $("#sucher-video");
   async function sucherAn(){
     if(strom) strom.getTracks().forEach(t => t.stop());
     strom = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: selfie ? "user" : "environment", width: { ideal: 1920 }, height: { ideal: 1440 } } });
     video.srcObject = strom; await video.play().catch(() => {});
-    $("#sucher").hidden = false; $("#sucher").classList.toggle("selfie", selfie);
+    $("#sucher").hidden = false; $("#sucher").classList.toggle("selfie", selfie); blitzZeigen();
     // Sucher und Auslöser zusammen ins Bild holen, damit niemand erst scrollen muss
     requestAnimationFrame(() => $("#ausloeser").scrollIntoView({ block: "end", behavior: "instant" }));
+  }
+  // Blitz: hinten die Taschenlampe (wo das Handy sie im Browser freigibt), bei Selfies ein weißer Bildschirm
+  const BLITZ_KEY = "polterabend-blitz";
+  let blitzAn = localStorage.getItem(BLITZ_KEY) === "an";
+  const lampe = () => { const t = strom && strom.getVideoTracks()[0]; try{ return t && t.getCapabilities && t.getCapabilities().torch ? t : null; }catch(e){ return null; } };
+  function blitzZeigen(){
+    const b = $("#blitz-knopf"), geht = selfie || !!lampe();
+    b.hidden = !geht;
+    b.setAttribute("aria-pressed", String(blitzAn && geht));
+    b.querySelector("span").textContent = blitzAn && geht ? "Blitz an" : "Blitz aus";
+  }
+  $("#blitz-knopf").addEventListener("click", () => { blitzAn = !blitzAn; localStorage.setItem(BLITZ_KEY, blitzAn ? "an" : "aus"); blitzZeigen(); });
+  async function mitBlitz(aufnahme){
+    if(!blitzAn) return aufnahme();
+    const warte = ms => new Promise(r => setTimeout(r, ms));
+    if(selfie){
+      const w = el("div","schirm-blitz"); document.body.appendChild(w);
+      await warte(280);
+      try{ return aufnahme(); } finally{ setTimeout(() => w.remove(), 120); }
+    }
+    const t = lampe();
+    if(!t) return aufnahme();
+    try{ await t.applyConstraints({ advanced: [{ torch: true }] }); await warte(450); }catch(e){}
+    try{ return aufnahme(); } finally{ t.applyConstraints({ advanced: [{ torch: false }] }).catch(() => {}); }
   }
   function sucherAus(){ if(strom){ strom.getTracks().forEach(t => t.stop()); strom = null; } $("#sucher").hidden = true; }
   document.addEventListener("visibilitychange", () => { if(document.hidden) sucherAus(); });
@@ -1009,29 +1091,26 @@
 
   $("#ausloeser").addEventListener("click", async () => {
     const st = $("#kamera-status");
-    if(ohneSucher) return $("#kamera-datei").click();
+    if(uebrig <= 0) return;
+    if(ohneSucher) return sucherHinweis(false);
     if(!strom){
       try{ await sucherAn(); st.textContent = "Der Sucher ist an. Drückt den Auslöser, wenn alles passt."; }
-      catch(e){ ohneSucher = true; $("#kamera-datei").click(); }
+      catch(e){ sucherHinweis(e && (e.name === "NotAllowedError" || e.name === "SecurityError") ? true : null); }
       return;
     }
-    if(!video.videoWidth) return;
-    const c = document.createElement("canvas"); c.width = video.videoWidth; c.height = video.videoHeight;
-    const x = c.getContext("2d");
-    if(selfie){ x.translate(c.width, 0); x.scale(-1, 1); }
-    x.drawImage(video, 0, 0);
+    if(!video.videoWidth || sendet) return;
+    const knopf = $("#ausloeser"); knopf.disabled = true;
+    const c = await mitBlitz(() => {
+      const c = document.createElement("canvas"); c.width = video.videoWidth; c.height = video.videoHeight;
+      const x = c.getContext("2d");
+      if(selfie){ x.translate(c.width, 0); x.scale(-1, 1); }
+      x.drawImage(video, 0, 0);
+      return c;
+    });
+    knopf.disabled = false;
     fotoSenden(c, c.width, c.height);
   });
-  $("#kamera-datei").addEventListener("change", async e => {
-    const datei = e.target.files && e.target.files[0]; e.target.value = "";
-    if(!datei) return;
-    const url = URL.createObjectURL(datei);
-    try{
-      const img = await new Promise((ok, nein) => { const i = new Image(); i.onload = () => ok(i); i.onerror = nein; i.src = url; });
-      fotoSenden(img, img.naturalWidth, img.naturalHeight);
-    }catch(err){ $("#kamera-status").textContent = "Das Bild ließ sich nicht lesen. Bitte versucht es nochmal."; }
-    finally{ URL.revokeObjectURL(url); }
-  });
+
   // Sofortiges Feedback beim Auslösen: Klick-Geräusch, Blitz, Bild auf dem Zähler gleich abziehen.
   // Das Hochladen läuft danach im Hintergrund; klappt es nicht, wird das Bild wieder gutgeschrieben.
   let ton = null;
@@ -1054,6 +1133,8 @@
   function filmMerken(n){ uebrig = n; if(filme[aktiv]) filme[aktiv].uebrig = n; werZeigen(); filmZeigen(); }
   async function fotoSenden(quelle, qw, qh){
     const st = $("#kamera-status"), knopf = $("#ausloeser"), vorher = uebrig;
+    if(vorher <= 0 || sendet) return;
+    sendet = true;
     klick();
     const b = $("#blitz"); b.classList.remove("an"); void b.offsetWidth; b.classList.add("an");
     const k = $("#kamera"); k.classList.remove("geknipst"); void k.offsetWidth; k.classList.add("geknipst");
@@ -1067,11 +1148,11 @@
       const film = filme[aktiv] ? filme[aktiv].film : "";
       const j = DEMO ? await new Promise(r => setTimeout(() => r({ ok: true, uebrig: vorher - 1 }), 2500))
         : await (await fetch(C.SCRIPT_URL, { method:"POST", body: JSON.stringify({ aktion:"foto", film, key: testModus ? admin.key : undefined, bild }) })).json();
-      if(!j.ok){ st.textContent = j.error; filmMerken(j.uebrig === 0 ? 0 : vorher); return; }
+      if(!j.ok){ st.textContent = j.error; filmMerken(typeof j.uebrig === "number" ? j.uebrig : vorher); return; }
       filmMerken(j.uebrig);
       st.textContent = uebrig > 0 ? "Im Kasten. Entwickelt wird nach der Feier." : "Das war euer letztes Bild. Entwickelt wird nach der Feier.";
     }catch(err){ filmMerken(vorher); st.textContent = "Das Bild ist nicht angekommen und zählt nicht. Bitte nochmal knipsen."; }
-    finally{ knopf.classList.remove("spult"); knopf.disabled = uebrig <= 0; if(uebrig <= 0) sucherAus(); }
+    finally{ sendet = false; knopf.classList.remove("spult"); knopf.disabled = uebrig <= 0; if(uebrig <= 0) sucherAus(); }
   }
 
   // Film-Look: warm, Körnung, dunkle Ecken, Datumsstempel wie bei einer Einwegkamera

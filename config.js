@@ -31,5 +31,11 @@ window.POLTER_CONFIG = {
     { id: "z21", label: "21 bis 22 Uhr", max: 3 },
     { id: "z22", label: "22 bis 23 Uhr", max: 3 },
     { id: "z23", label: "23 bis 24 Uhr", max: 3 }
+  ],
+
+  // Grill-Schichten. Ebenfalls identisch in apps-script.gs (SCHICHTEN, dort mit "Grill " vor der Uhrzeit).
+  grillen: [
+    { id: "g19", label: "19 bis 20 Uhr", max: 2 },
+    { id: "g20", label: "20 bis 21 Uhr", max: 2 }
   ]
 };
