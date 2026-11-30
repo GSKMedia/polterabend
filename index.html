@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+  // Seite startet immer oben: alte Sprungmarken (#infos, #anmeldung ...) aus der Adresse entfernen
+  if(/^#(infos|anmeldung|dabei|fotos|kamera|b-kamera)$/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+</script>
 <title>Polterabend · Alina + Gino</title>
 <meta name="description" content="Samstag, 15. Mai 2027 ab 18:00 Uhr · Münsterstr. 99, Münster. Hier könnt ihr zu- oder absagen und euch fürs Buffet, zum Zapfen oder Grillen eintragen.">
 <meta property="og:title" content="Polterabend · Alina + Gino">
@@ -53,6 +57,13 @@
   .infos-link svg{width:16px;height:16px;transition:transform .2s}
   .infos-link:hover svg{transform:translateY(2px)}
   #infos{scroll-margin-top:12px}
+  #b-kamera{scroll-margin-top:16px}
+  .kamera-hinweis{display:flex;width:max-content;max-width:100%;align-items:center;gap:10px;margin:14px auto 0;min-height:44px;padding:8px 16px;border-radius:999px;background:#1f1e1c;color:#d2b77a;font-size:13px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;box-shadow:0 10px 24px -14px rgba(0,0,0,.6);animation:kt-rein .7s cubic-bezier(.2,.8,.2,1) both .3s}
+  .kamera-hinweis[hidden]{display:none}
+  .kamera-hinweis svg{flex:none;width:20px;height:20px}
+  .kamera-hinweis svg.pfeil{width:15px;height:15px;transition:transform .2s}
+  .kamera-hinweis:hover svg.pfeil{transform:translateY(2px)}
+  .kamera-hinweis:hover{color:#f5f2ec}
   .fotos-teil p{max-width:30em;margin:0 auto}
   .fotos-teil .btn{margin-top:20px}
   /* Nach dem Abend: Fotos als dunkle Karte ganz oben */
@@ -374,6 +385,7 @@
         <strong data-cfg="uhrzeit">ab 18:00 Uhr</strong>
       </div>
       <a class="btn dunkel hero-aktion" id="hero-aktion" href="#anmeldung">Jetzt zu- oder absagen</a>
+      <a class="kamera-hinweis" id="hero-kamera" href="#b-kamera" hidden><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="5" y="13" width="38" height="26" rx="3"/><path d="M14 13l3-5h10l3 5"/><circle cx="26" cy="26" r="7.5"/></svg><span>Eure Einwegkamera</span><svg class="pfeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
       <a class="infos-link" href="#infos">Alle Infos zum Abend<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
     </div>
   </div>
@@ -895,6 +907,12 @@
   fluss.addEventListener("keydown", e => { if(e.key === "Escape") schliessen(); });
   $("#los").addEventListener("click", oeffnen);
   $("#hero-aktion").addEventListener("click", e => { if(!eigen.name && $("#hero-aktion").getAttribute("href") === "#anmeldung"){ e.preventDefault(); oeffnen(); } });
+  // Interne Sprünge ohne #marke in der Adresse, damit die Seite beim nächsten Öffnen oben beginnt
+  document.addEventListener("click", e => {
+    const a = e.target.closest('a[href^="#"]'); if(!a || e.defaultPrevented) return;
+    const ziel = document.getElementById(a.getAttribute("href").slice(1)); if(!ziel || ziel.hidden) return;
+    e.preventDefault(); ziel.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  });
   function heroText(){ const h = $("#hero-aktion"); if(h.getAttribute("href") === "#anmeldung") h.textContent = eigen.name ? "Eure Antwort ansehen" : "Jetzt zu- oder absagen"; }
 
   function formularFuellen(){
@@ -940,7 +958,7 @@
     dl.hidden = !dl.children.length;
     const K = C.kamera, jetzt = new Date();
     const film = zusage && (!eigen.erst || new Date(eigen.erst) <= new Date(K.frist)) && jetzt <= new Date(K.bis);
-    $("#b-kamera").hidden = !film;
+    $("#b-kamera").hidden = $("#hero-kamera").hidden = !film;
     if(film){
       const t = $("#b-kamera-text"); t.textContent = "";
       if(jetzt >= new Date(K.ab)){
@@ -1055,7 +1073,7 @@
       localStorage.removeItem(KEY);
       eigen = { id: eigen.id, essen: [], zapfen: {} };
       formularLeeren();
-      $("#bestaetigung").hidden = true; $("#b-kamera").hidden = true; $("#formular").hidden = false; heroText();
+      $("#bestaetigung").hidden = true; $("#b-kamera").hidden = $("#hero-kamera").hidden = true; $("#formular").hidden = false; heroText();
       $("#geloescht").textContent ="Euer Eintrag wurde vom Brautpaar gelöscht. Falls das nicht abgesprochen war, tragt euch einfach neu ein oder schreibt uns kurz.";
       return;
     }
@@ -1175,6 +1193,8 @@
       // zurück zur Startseite: dort stehen jetzt Antwortkarte, Countdown und Kamera
       schliessen();
       window.scrollTo({ top: 0, behavior: "instant" });
+      // Mit Zusage: kurz danach sanft zur Kamera-Karte, damit niemand sie übersieht
+      if(!$("#b-kamera").hidden) setTimeout(() => $("#b-kamera").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }), 700);
     }catch(e){
       meldung(e.message.includes("fetch") ? "Senden hat nicht geklappt. Bitte prüft eure Internetverbindung und versucht es nochmal." : e.message);
     }finally{ btn.disabled = false; btn.textContent = fluss.hidden ? "Weiter" : alt; }
