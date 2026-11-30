@@ -259,12 +259,16 @@
   .kamera{margin-top:clamp(28px,6vw,40px);background:#1f1e1c;color:#f5f2ec;border-radius:6px;padding:clamp(30px,7vw,44px) clamp(22px,6vw,40px);text-align:center;box-shadow:0 18px 50px -24px rgba(0,0,0,.6)}
   .kamera h2.script{color:#d2b77a}
   .kamera p{color:#d8d2c6}
-  .kamera-teaser{margin:26px auto 0;max-width:26em;background:#1f1e1c;color:#f5f2ec;border-radius:6px;padding:26px 22px 24px;box-shadow:0 18px 40px -22px rgba(0,0,0,.55);animation:kt-rein .7s cubic-bezier(.2,.8,.2,1) both .25s}
+  .kamera-teaser{margin:clamp(28px,6vw,40px) auto 0;text-align:center;background:#1f1e1c;color:#f5f2ec;border-radius:6px;padding:26px 22px 24px;box-shadow:0 18px 40px -22px rgba(0,0,0,.55);animation:kt-rein .7s cubic-bezier(.2,.8,.2,1) both .25s}
   .kamera-teaser .kt-icon{width:46px;height:46px;color:#d2b77a}
   .kamera-teaser .kt-titel{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#d2b77a;margin-top:8px;font-weight:400}
   .kamera-teaser .film{margin:14px 0 12px}
   .kamera-teaser .kt-text{color:#d8d2c6;font-size:16px;line-height:1.55}
   .kamera-teaser .kt-text b{color:#f5f2ec;font-weight:400}
+  .kt-schritte{list-style:none;counter-reset:kt;margin:18px auto 0;max-width:24em;padding:0;text-align:left;display:grid;gap:10px}
+  .kt-schritte li{counter-increment:kt;position:relative;padding-left:38px;min-height:26px;color:#d8d2c6;font-size:15px;line-height:1.5}
+  .kt-schritte li::before{content:counter(kt);position:absolute;left:0;top:-1px;width:26px;height:26px;border-radius:50%;border:1px solid #d2b77a;color:#d2b77a;display:grid;place-items:center;font-size:13px}
+  .kt-schritte b{color:#f5f2ec;font-weight:400}
   @keyframes kt-rein{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){.kamera-teaser{animation:none}}
   .kt-privat{margin-top:20px;padding-top:16px;border-top:1px solid #3d3a35;text-align:left}
@@ -410,6 +414,21 @@
     <p class="test" id="kamera-test" hidden>Testmodus fürs Brautpaar: Diese Bilder erscheinen als „Brautpaar (Test)“ im Dashboard und lassen sich dort löschen.</p>
   </section>
 
+  <!-- Nach der Zusage: Kamera-Karte direkt unter dem Foto, damit sie niemand übersieht -->
+  <section class="kamera-teaser" id="b-kamera" hidden aria-labelledby="b-kamera-titel">
+    <svg class="kt-icon" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="5" y="13" width="38" height="26" rx="3"/><path d="M14 13l3-5h10l3 5"/><circle cx="26" cy="26" r="7.5"/><circle cx="26" cy="26" r="3.5"/><rect x="9" y="17" width="6" height="4" rx="1"/></svg>
+    <h2 class="kt-titel" id="b-kamera-titel">Eure Einwegkamera ist reserviert</h2>
+    <div class="film" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <p class="kt-text" id="b-kamera-text"></p>
+    <ol class="kt-schritte">
+      <li><b>Am Abend:</b> diese Seite öffnen und knipsen. Eine App braucht ihr nicht.</li>
+      <li><b>Nach der Feier:</b> wir entwickeln die Filme und geben die Fotos frei.</li>
+      <li><b>Danach:</b> kommt wieder hierher, dann seht ihr alle Bilder vom Abend.</li>
+    </ol>
+    <div class="teilen" id="b-teilen" hidden></div>
+    <div class="kt-privat" id="b-privat"></div>
+  </section>
+
   <section class="teil text">
     <h2 class="script">Ihr seid herzlich eingeladen</h2>
     <p>Wir haben standesamtlich Ja gesagt und jetzt wird gepoltert!</p>
@@ -447,7 +466,7 @@
     <div id="formular">
       <p class="frist">Bitte sagt uns bis zum <b data-cfg="anmeldenBis">1. April 2027</b> Bescheid.</p>
       <div class="meldung hinweis" id="geloescht" role="status"></div>
-      <p class="intro">Ein paar kurze Schritte: wer kommt, was ihr fürs Buffet mitbringt und ob ihr Lust habt, mit anzupacken.</p>
+      <p class="intro">Ein paar kurze Schritte: wer kommt, ob ihr etwas fürs Buffet mitbringen mögt und ob ihr Lust habt, mit anzupacken.</p>
       <button class="btn dunkel breit" type="button" id="los">Jetzt zu- oder absagen</button>
       <div class="demo" id="demo" hidden>Demo-Modus: Es ist noch keine Google-Tabelle verbunden, Einträge bleiben nur in diesem Browser.</div>
     </div>
@@ -456,14 +475,6 @@
       <p class="script danke" id="b-danke">Danke!</p>
       <p class="status" id="b-status"></p>
       <dl id="b-liste"></dl>
-      <div class="kamera-teaser" id="b-kamera" hidden>
-        <svg class="kt-icon" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="5" y="13" width="38" height="26" rx="3"/><path d="M14 13l3-5h10l3 5"/><circle cx="26" cy="26" r="7.5"/><circle cx="26" cy="26" r="3.5"/><rect x="9" y="17" width="6" height="4" rx="1"/></svg>
-        <p class="kt-titel">Eure Einwegkamera ist reserviert</p>
-        <div class="film" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-        <p class="kt-text" id="b-kamera-text"></p>
-        <div class="teilen" id="b-teilen" hidden></div>
-        <div class="kt-privat" id="b-privat"></div>
-      </div>
       <button class="btn" type="button" id="aendern">Eintrag ändern</button>
       <p class="klein">Ändern geht nur auf diesem Handy. Von einem anderen Gerät aus schreibt uns einfach kurz.</p>
     </div>
@@ -489,7 +500,7 @@
   <section class="teil fotos-teil" id="fotos">
     <h2 class="script">Die Fotos</h2>
     <div class="fotos-faecher" id="fotos-faecher" hidden></div>
-    <p id="fotos-text">Hier könnt ihr nach der Party alle Bilder aus der Einwegkamera ansehen, sobald wir sie freigegeben haben. Eure eigenen, nach Namen sortiert oder alle der Reihe nach.</p>
+    <p id="fotos-text">Kommt nach der Party einfach wieder auf diese Seite: Sobald wir die Fotos freigegeben haben, findet ihr hier alle Bilder aus der Einwegkamera. Eure eigenen, nach Namen sortiert oder alle der Reihe nach. Tipp: Legt euch die Seite als Lesezeichen an.</p>
     <a class="btn" href="galerie.html" id="fotos-link">Zur Galerie</a>
   </section>
 </main>
@@ -522,7 +533,7 @@
       <div class="karten-wahl">
         <button type="button" class="karte-wahl" data-status="zusage" aria-pressed="false">
           <span class="ico"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5h7l-.5 6a3 3 0 0 1-6 0zM10.5 14v10M7.5 24h6M18 5h7l.5 6a3 3 0 0 1-6 0zM22 14v10M19 24h6"/><path d="M15 3l1-1.5M17 3.5l1.5-1"/></svg></span>
-          <span><b>Wir kommen</b><small>Wir freuen uns auf den Abend.</small></span><span class="haken"></span>
+          <span><b>Wir kommen</b><small>Mit eigenem Film für unsere Handy-Einwegkamera.</small></span><span class="haken"></span>
         </button>
         <button type="button" class="karte-wahl" data-status="absage" aria-pressed="false">
           <span class="ico"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="24" height="17" rx="2"/><path d="M4.5 9l11.5 9 11.5-9"/></svg></span>
@@ -534,7 +545,7 @@
 
     <section class="schritt" data-s="essen" hidden>
       <h2 class="script" tabindex="-1">Bringt ihr was mit?</h2>
-      <p class="unter">Fürs Buffet bringt jeder eine Kleinigkeit mit. Hier seht ihr, was noch fehlt. Tippt an, was ihr mitbringt.</p>
+      <p class="unter">Ganz freiwillig: Wenn ihr mögt, bringt gern eine Kleinigkeit fürs Buffet mit. Damit helft ihr uns sehr. Hier seht ihr, was noch gebraucht wird.</p>
       <div class="posten-raster" id="posten"></div>
       <div class="details" id="details"></div>
       <button type="button" class="nichts" id="nichts">Wir bringen diesmal nichts mit</button>
@@ -932,7 +943,7 @@
       } else {
         const mehrere = eigen.personen > 1;
         t.append("Öffnet am Polterabend einfach wieder diese Seite. Ab ", el("b", null, "18 Uhr"), mehrere ? " hat jede Person von euch " : " habt ihr ",
-          el("b", null, K.fotos + " Bilder"), mehrere ? " auf ihrem eigenen Film." : " auf eurem Film.", " Entwickelt wird erst nach der Feier, dann bekommt ihr alle Fotos zu sehen.");
+          el("b", null, K.fotos + " Bilder"), mehrere ? " auf ihrem eigenen Film." : " auf eurem Film.");
       }
     }
     if(film) privatZeigen();
@@ -1038,7 +1049,7 @@
       localStorage.removeItem(KEY);
       eigen = { id: eigen.id, essen: [], zapfen: {} };
       formularLeeren();
-      $("#bestaetigung").hidden = true; $("#formular").hidden = false; heroText();
+      $("#bestaetigung").hidden = true; $("#b-kamera").hidden = true; $("#formular").hidden = false; heroText();
       $("#geloescht").textContent ="Euer Eintrag wurde vom Brautpaar gelöscht. Falls das nicht abgesprochen war, tragt euch einfach neu ein oder schreibt uns kurz.";
       return;
     }
