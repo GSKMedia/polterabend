@@ -143,6 +143,16 @@
   .zaehler button{width:44px;height:44px;font-size:20px}
   .zaehler output{min-width:28px;text-align:center;font-size:20px;font-weight:400}
 
+  .einspringen{display:flex;align-items:flex-start;gap:14px;margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:4px;cursor:pointer;font-weight:400;transition:border-color .2s,background-color .2s}
+  .einspringen:hover{border-color:#a9a296}
+  .einspringen input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;margin-top:1px;border:1px solid #8f897f;border-radius:4px;display:grid;place-items:center;cursor:pointer}
+  .einspringen input:checked{background:var(--ink);border-color:var(--ink)}
+  .einspringen input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+  .einspringen input:focus-visible{outline:2px solid var(--gold-dunkel);outline-offset:3px}
+  .einspringen:has(input:checked){border-color:var(--ink);background:var(--gold-soft)}
+  .einspringen small{display:block;font-size:14px;font-weight:300;color:var(--soft);margin-top:2px}
+  .springer{font-size:15px;color:var(--soft);text-align:left;margin-top:12px}
+  .springer b{font-weight:400;color:var(--ink)}
   .meldung{margin-top:16px;padding:14px 16px;border-radius:4px;font-weight:400;text-align:center}
   .meldung:empty{display:none}
   .meldung.fehler{background:#f3e3e0;color:var(--no)}
@@ -177,6 +187,15 @@
   .film-zahl{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#d2b77a}
   .ausloeser{display:inline-grid;place-items:center;width:96px;height:96px;margin:22px auto 6px;border-radius:50%;border:2px solid #f5f2ec;background:radial-gradient(circle at 50% 45%,#ece6da 0 54%,#bdb5a6 56% 100%);cursor:pointer;transition:transform .12s}
   .ausloeser:active{transform:scale(.94)}
+  .ausloeser{position:relative}
+  .ausloeser.spult:disabled{opacity:1;cursor:wait}
+  .ausloeser.spult::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid transparent;border-top-color:#d2b77a;animation:spulen 0.9s linear infinite}
+  @keyframes spulen{to{transform:rotate(360deg)}}
+  .film span.neu{animation:bild-neu .8s ease-out}
+  @keyframes bild-neu{0%{background:#fff;opacity:1;transform:scale(1.35)}100%{transform:none}}
+  .kamera.geknipst{animation:geknipst .5s ease-out}
+  @keyframes geknipst{0%{box-shadow:0 0 0 6px rgba(255,255,255,.85),0 18px 50px -24px rgba(0,0,0,.6)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0),0 18px 50px -24px rgba(0,0,0,.6)}}
+  @media (prefers-reduced-motion:reduce){.ausloeser.spult::after,.film span.neu,.kamera.geknipst{animation:none}}
   .kt-gross{font-size:20px;color:#f5f2ec!important;margin-top:6px}
   .wer-knipst{margin:4px 0 18px}
   .wk-titel{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#d2b77a!important;margin-bottom:10px}
@@ -356,6 +375,7 @@
             <legend class="feld">Zapfen</legend>
             <p class="klein">Jede Schicht dauert eine Stunde, drei Leute stehen am Zapfhahn. Wie viele von euch zapfen mit?</p>
             <div class="schichten" id="schichten"></div>
+            <label class="einspringen"><input type="checkbox" id="einspringen"><span>Wir springen bei Bedarf auch mal kurz ein<small>Zum Beispiel, wenn jemand Pause braucht.</small></span></label>
           </fieldset>
         </div>
 
@@ -588,6 +608,7 @@
     gerichte.textContent = ""; eigen.essen.forEach(g => gerichtZeile(g.kat, g.text)); plusText();
     C.zapfen.forEach(s => zapfWahl[s.id] = eigen.zapfen[s.id] || 0);
     zapfAktualisieren();
+    $("#einspringen").checked = !!eigen.einspringen;
     $("#nachricht").value = eigen.nachricht || "";
     $("#senden").textContent = "Änderung speichern";
   }
@@ -603,7 +624,7 @@
     if(zusage){
       zeile("Buffet", eigen.essen.length ? eigen.essen.map(g => g.text ? g.kat + ": " + g.text : g.kat).join(", ") : "nichts eingetragen");
       const z = C.zapfen.filter(s => eigen.zapfen[s.id]).map(s => s.label + " (" + eigen.zapfen[s.id] + ")");
-      zeile("Zapfen", z.length ? z.join(", ") : "keine Schicht");
+      zeile("Zapfen", (z.length ? z.join(", ") : "keine Schicht") + (eigen.einspringen ? ", springt bei Bedarf ein" : ""));
     }
     if(eigen.nachricht) zeile("Nachricht", eigen.nachricht);
     dl.hidden = !dl.children.length;
@@ -640,7 +661,7 @@
   function demoAlle(){ return JSON.parse(localStorage.getItem("polterabend-demo") || "[]"); }
   function demoAuswerten(rows){
     const z = rows.filter(r => r.status === "zusage");
-    return { eintraege: z.map(r => ({ name:r.name, personen:r.personen, essen:r.essen, zapfen:r.zapfen })),
+    return { eintraege: z.map(r => ({ name:r.name, personen:r.personen, essen:r.essen, zapfen:r.zapfen, einspringen:!!r.einspringen })),
              zusagen: z.length, personen: z.reduce((s,r) => s + (+r.personen || 0), 0) };
   }
 
@@ -663,13 +684,14 @@
       $("#personen").value = 1; personenGesetzt = false;
       gerichte.textContent = ""; plusText();
       C.zapfen.forEach(x => zapfWahl[x.id] = 0);
+      $("#einspringen").checked = false;
       $("#nachricht").value = ""; $("#senden").textContent = "Antwort senden";
       $("#bestaetigung").hidden = true; $("#formular").hidden = false;
       $("#geloescht").textContent ="Euer Eintrag wurde vom Brautpaar gelöscht. Falls das nicht abgesprochen war, tragt euch einfach neu ein oder schreibt uns kurz.";
       return;
     }
-    const neu = { name: s.name, status: s.status, personen: s.personen, essen: s.essen || [], zapfen: s.zapfen || {}, nachricht: s.nachricht || "", erst: s.erst || eigen.erst };
-    if(JSON.stringify(neu) === JSON.stringify({ name: eigen.name, status: eigen.status, personen: eigen.personen, essen: eigen.essen, zapfen: eigen.zapfen, nachricht: eigen.nachricht || "", erst: eigen.erst })) return;
+    const neu = { name: s.name, status: s.status, personen: s.personen, essen: s.essen || [], zapfen: s.zapfen || {}, einspringen: !!s.einspringen, nachricht: s.nachricht || "", erst: s.erst || eigen.erst };
+    if(JSON.stringify(neu) === JSON.stringify({ name: eigen.name, status: eigen.status, personen: eigen.personen, essen: eigen.essen, zapfen: eigen.zapfen, einspringen: !!eigen.einspringen, nachricht: eigen.nachricht || "", erst: eigen.erst })) return;
     eigen = Object.assign(eigen, neu);
     localStorage.setItem(KEY, JSON.stringify(eigen));
     formularFuellen();
@@ -743,6 +765,8 @@
       z.append(el("span", null, s.label), rechts);
       plan.appendChild(z);
     });
+    const springer = daten.eintraege.filter(e => e.einspringen).map(e => e.name);
+    if(springer.length){ const p = el("p","springer"); p.append(el("b", null, "Springen bei Bedarf ein: "), springer.join(", ")); plan.appendChild(p); }
     zapfAktualisieren();
   }
 
@@ -766,6 +790,7 @@
       personen: zusage ? Math.min(10, Math.max(1, +$("#personen").value || 1)) : 0,
       essen: zusage ? gerichteLesen() : [],
       zapfen,
+      einspringen: zusage && $("#einspringen").checked,
       nachricht: $("#nachricht").value.trim()
     };
     const btn = $("#senden"), alt = btn.textContent; btn.disabled = true; btn.textContent = "Wird gesendet ...";
@@ -931,7 +956,6 @@
     const x = c.getContext("2d");
     if(selfie){ x.translate(c.width, 0); x.scale(-1, 1); }
     x.drawImage(video, 0, 0);
-    const b = $("#blitz"); b.classList.remove("an"); void b.offsetWidth; b.classList.add("an");
     fotoSenden(c, c.width, c.height);
   });
   $("#kamera-datei").addEventListener("change", async e => {
@@ -944,18 +968,46 @@
     }catch(err){ $("#kamera-status").textContent = "Das Bild ließ sich nicht lesen. Bitte versucht es nochmal."; }
     finally{ URL.revokeObjectURL(url); }
   });
+  // Sofortiges Feedback beim Auslösen: Klick-Geräusch, Blitz, Bild auf dem Zähler gleich abziehen.
+  // Das Hochladen läuft danach im Hintergrund; klappt es nicht, wird das Bild wieder gutgeschrieben.
+  let ton = null;
+  function klick(){
+    try{
+      ton = ton || new (window.AudioContext || window.webkitAudioContext)();
+      if(ton.state === "suspended") ton.resume();
+      const t0 = ton.currentTime;
+      [[0, 3600, .9], [.075, 1900, .55]].forEach(([d, hz, laut]) => {
+        const n = Math.floor(ton.sampleRate * .05), buf = ton.createBuffer(1, n, ton.sampleRate), ch = buf.getChannelData(0);
+        for(let k = 0; k < n; k++) ch[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / n, 3);
+        const q = ton.createBufferSource(); q.buffer = buf;
+        const f = ton.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = hz; f.Q.value = .9;
+        const g = ton.createGain(); g.gain.value = laut;
+        q.connect(f); f.connect(g); g.connect(ton.destination); q.start(t0 + d);
+      });
+    }catch(e){}
+    if(navigator.vibrate) navigator.vibrate(35);
+  }
+  function filmMerken(n){ uebrig = n; if(filme[aktiv]) filme[aktiv].uebrig = n; werZeigen(); filmZeigen(); }
   async function fotoSenden(quelle, qw, qh){
-    const st = $("#kamera-status"); $("#ausloeser").disabled = true; st.textContent = "Klick. Film wird weitergespult ...";
+    const st = $("#kamera-status"), knopf = $("#ausloeser"), vorher = uebrig;
+    klick();
+    const b = $("#blitz"); b.classList.remove("an"); void b.offsetWidth; b.classList.add("an");
+    const k = $("#kamera"); k.classList.remove("geknipst"); void k.offsetWidth; k.classList.add("geknipst");
+    filmMerken(Math.max(0, vorher - 1));
+    const neu = $("#film").children[uebrig]; if(neu) neu.classList.add("neu");
+    knopf.disabled = true; knopf.classList.add("spult");
+    st.textContent = uebrig > 0 ? "Klick! Im Kasten. Film wird weitergespult ..." : "Klick! Das war euer letztes Bild.";
+    await new Promise(r => requestAnimationFrame(() => setTimeout(r, 60)));   // erst Blitz zeigen, dann rechnen
     try{
       const bild = filmLook(quelle, qw, qh);
       const film = filme[aktiv] ? filme[aktiv].film : "";
-      const j = DEMO ? { ok: true, uebrig: uebrig - 1 }
+      const j = DEMO ? await new Promise(r => setTimeout(() => r({ ok: true, uebrig: vorher - 1 }), 2500))
         : await (await fetch(C.SCRIPT_URL, { method:"POST", body: JSON.stringify({ aktion:"foto", film, key: testModus ? admin.key : undefined, bild }) })).json();
-      if(!j.ok){ st.textContent = j.error; if(j.uebrig === 0){ uebrig = 0; if(filme[aktiv]) filme[aktiv].uebrig = 0; werZeigen(); filmZeigen(); } return; }
-      uebrig = j.uebrig; if(filme[aktiv]) filme[aktiv].uebrig = uebrig; werZeigen(); filmZeigen();
+      if(!j.ok){ st.textContent = j.error; filmMerken(j.uebrig === 0 ? 0 : vorher); return; }
+      filmMerken(j.uebrig);
       st.textContent = uebrig > 0 ? "Im Kasten. Entwickelt wird nach der Feier." : "Das war euer letztes Bild. Entwickelt wird nach der Feier.";
-    }catch(err){ st.textContent = "Das Bild ist nicht angekommen. Bitte versucht es nochmal."; }
-    finally{ $("#ausloeser").disabled = uebrig <= 0; if(uebrig <= 0) sucherAus(); }
+    }catch(err){ filmMerken(vorher); st.textContent = "Das Bild ist nicht angekommen und zählt nicht. Bitte nochmal knipsen."; }
+    finally{ knopf.classList.remove("spult"); knopf.disabled = uebrig <= 0; if(uebrig <= 0) sucherAus(); }
   }
 
   // Film-Look: warm, Körnung, dunkle Ecken, Datumsstempel wie bei einer Einwegkamera

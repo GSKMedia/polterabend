@@ -103,6 +103,10 @@
   .schicht .frei{color:var(--gold-dunkel);font-weight:400}
   .schicht .voll{color:var(--ok);font-weight:400}
 
+  .springer{padding:14px 0 4px}
+  .springer .zeit{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-dunkel);font-weight:400;margin-bottom:4px}
+  .haken{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:400;cursor:pointer}
+  .haken input{width:18px;height:18px;accent-color:var(--ink)}
   .nachricht{padding:16px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:220px 1fr;gap:20px}
   .nachricht .wer{font-weight:400}
   .nachricht p{max-width:70ch}
@@ -258,6 +262,7 @@
       <button type="button" class="plus" id="d-essen-plus">+ Gericht</button>
       <span class="feld">Zapfen (Personen pro Schicht)</span>
       <div class="zapf-raster" id="d-zapfen"></div>
+      <label class="haken"><input type="checkbox" id="d-einspringen"> Springt bei Bedarf kurz ein</label>
     </div>
     <label class="feld" for="d-nachricht">Nachricht</label>
     <textarea class="eingabe" id="d-nachricht" maxlength="300"></textarea>
@@ -411,6 +416,7 @@
       if(e.von && e.von !== "Gast") name.appendChild(el("div","klein","zuletzt geändert: " + e.von));
       const essen = el("td"); (e.essen || []).forEach(g => essen.appendChild(el("div", null, g.text ? g.kat + ": " + g.text : g.kat))); if(!(e.essen || []).length) essen.appendChild(el("span","klein","nichts"));
       const zapf = el("td"); C.zapfen.filter(s => (e.zapfen || {})[s.id]).forEach(s => zapf.appendChild(el("div", null, s.label + " · " + e.zapfen[s.id]))); if(!zapf.children.length) zapf.appendChild(el("span","klein","keine"));
+      if(e.einspringen) zapf.appendChild(el("div","marke ja","springt ein"));
       const an = el("td","num"); an.append(datum(e.erst));
       const ok = e.erst && new Date(e.erst) <= FRIST; an.appendChild(document.createElement("br")); an.appendChild(el("span", "marke " + (ok ? "ja" : "nein"), ok ? "Kamera" : "nach Frist"));
       tr.append(name, el("td","num", String(e.personen)), essen, zapf, an, aktionen(e));
@@ -471,6 +477,12 @@
       r.append(links, namen, el("div", n >= s.max ? "voll" : "frei", n >= s.max ? "voll besetzt" : (s.max - n === 1 ? "1 Platz frei" : (s.max - n) + " Plätze frei")));
       f.appendChild(r);
     });
+    const springer = zusagen().filter(e => e.einspringen && passt(e.name));
+    if(springer.length){
+      const r = el("div","springer"); r.appendChild(el("div","zeit","Springen bei Bedarf ein"));
+      const namen = el("div"); springer.forEach((e, i) => { if(i) namen.append(", "); namen.appendChild(hervor(e.name)); });
+      r.appendChild(namen); f.appendChild(r);
+    }
     if(f.children.length === 1) leer(f, "");
   }
 
@@ -550,6 +562,7 @@
       const i = el("input","num"); i.type = "number"; i.min = 0; i.max = s.max; i.value = (e && e.zapfen && e.zapfen[s.id]) || 0; i.dataset.id = s.id;
       l.appendChild(i); zr.appendChild(l);
     });
+    $("#d-einspringen").checked = !!(e && e.einspringen);
     $("#d-nachricht").value = e ? e.nachricht || "" : "";
     $("#d-zusage").hidden = $("#d-status").value !== "zusage";
     $("#dlg-fehler").textContent = "";
@@ -565,7 +578,7 @@
       id: aktuell ? aktuell.id : "dash-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
       name, status: $("#d-status").value, personen: +$("#d-personen").value || 1,
       essen: [...$("#d-essen").children].map(r => ({ kat: r.querySelector("select").value, text: r.querySelector("input").value.trim() })),
-      zapfen, nachricht: $("#d-nachricht").value.trim()
+      zapfen, einspringen: $("#d-einspringen").checked, nachricht: $("#d-nachricht").value.trim()
     };
     const b = $("#dlg-speichern"); b.disabled = true;
     try{
@@ -588,7 +601,7 @@
       const svg = (c, t) => "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="' + c + '"/><text x="150" y="210" font-family="sans-serif" font-size="22" fill="#fff" text-anchor="middle">' + t + '</text></svg>');
       demo = { galerie: false, eintraege: [
         { id:"a", name:"Lisa & Tom Müller", status:"zusage", personen:2, erst:"2027-01-10T10:00:00Z", zeit:"2027-02-02T18:20:00Z", essen:[{kat:"Salat",text:"Nudelsalat"},{kat:"Brot & Dips",text:"Tzatziki"}], zapfen:{z18:1,z21:2}, nachricht:"Wir freuen uns so sehr!", von:"Gast" },
-        { id:"b", name:"Oma Gisela", status:"zusage", personen:1, erst:"2027-01-12T09:00:00Z", zeit:"2027-01-12T09:00:00Z", essen:[{kat:"Salat",text:"Nudelsalat"}], zapfen:{}, nachricht:"", von:"Gast" },
+        { id:"b", name:"Oma Gisela", status:"zusage", personen:1, erst:"2027-01-12T09:00:00Z", zeit:"2027-01-12T09:00:00Z", essen:[{kat:"Salat",text:"Nudelsalat"}], zapfen:{}, einspringen:true, nachricht:"", von:"Gast" },
         { id:"c", name:"Kevin Schulte", status:"zusage", personen:3, erst:"2027-04-05T20:00:00Z", zeit:"2027-04-05T20:00:00Z", essen:[{kat:"Fingerfood",text:"Frikadellen"}], zapfen:{z18:2,z19:3}, nachricht:"Bin glutenfrei unterwegs.", von:"Trauzeugen" },
         { id:"d", name:"Familie Brandt", status:"absage", personen:0, erst:"2027-02-01T12:00:00Z", zeit:"2027-02-01T12:00:00Z", essen:[], zapfen:{}, nachricht:"Leider im Urlaub, feiert schön!", von:"Gast" }
       ], fotos: [
