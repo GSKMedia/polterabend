@@ -124,10 +124,10 @@
   .foto img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#ebe6dc}
   .foto .unter{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-top:8px}
   .foto .unter span:last-child{color:var(--soft)}
-  .foto-knoepfe{position:absolute;top:14px;right:14px;display:flex;gap:6px}
+  .foto-knoepfe{position:absolute;top:14px;right:14px;display:flex;gap:10px}
   .foto .ico{background:rgba(255,253,249,.92)}
   .foto.versteckt img{opacity:.35;filter:grayscale(1)}
-  .foto .versteckt-marke{position:absolute;left:14px;right:14px;bottom:58px;text-align:center}
+  .foto .versteckt-marke{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);white-space:nowrap;background:rgba(42,42,40,.88);color:#fffdf9;border-color:transparent}
 
   /* Dialog */
   dialog{margin:auto;border:0;border-radius:8px;padding:0;width:min(640px,94vw);background:var(--card);color:var(--ink);box-shadow:0 30px 80px -30px rgba(0,0,0,.5)}
@@ -556,7 +556,7 @@
       img.src = DEMO ? x.vorschau : "https://drive.google.com/thumbnail?id=" + encodeURIComponent(x.datei) + "&sz=w600";
       const u = el("figcaption","unter"), n = el("span"); n.appendChild(hervor(x.name)); u.append(n, el("span","num", zeitpunkt(x.zeit)));
       d.append(img, u);
-      if(x.versteckt){ d.classList.add("versteckt"); d.appendChild(el("span","marke nein versteckt-marke","für Gäste ausgeblendet")); }
+      if(x.versteckt){ d.classList.add("versteckt"); d.appendChild(el("span","marke nein versteckt-marke","Ausgeblendet")); }
       if(brautpaar()){
         const knoepfe = el("div","foto-knoepfe");
         knoepfe.append(icoBtn(x.versteckt ? "augeZu" : "auge", x.versteckt ? "Foto von " + x.name + " wieder für Gäste zeigen" : "Foto von " + x.name + " für Gäste ausblenden", async () => {

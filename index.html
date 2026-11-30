@@ -232,6 +232,10 @@
   .ausloeser:disabled{opacity:.35;cursor:default}
   .ausloeser svg{width:34px;height:34px;color:#1f1e1c}
   .kamera .status-zeile{min-height:26px;font-size:16px;color:#f5f2ec}
+  .kamera :focus-visible{outline-color:#d2b77a}
+  .link-knopf{display:inline-flex;align-items:center;min-height:44px;margin:10px auto 0;padding:6px 18px;border:1px solid #d2b77a;border-radius:999px;background:transparent;color:#d2b77a;font:inherit;font-size:14px;letter-spacing:.06em;cursor:pointer}
+  .link-knopf:hover{background:#d2b77a;color:#1f1e1c}
+  .status-zeile .link-knopf{display:flex}
   .kamera input[type=text]{color:#f5f2ec;border-bottom-color:#8f897f;text-align:center;margin:8px 0 16px}
   .kamera input[type=text]::placeholder{color:#a9a296}
   .kamera .btn{color:#f5f2ec;border-color:#f5f2ec}
@@ -925,6 +929,7 @@
     aktiv = j && j.besitzer ? Math.min(+localStorage.getItem(WER_KEY) || 0, filme.length - 1) : 0;
     uebrig = filme[aktiv] ? filme[aktiv].uebrig : K.fotos;
     $("#kamera-name").hidden = true; $("#kamera-bereit").hidden = false;
+    $("#kamera-teilen").before($("#kamera-status"));
     werZeigen(); filmZeigen();
     teilenZeigen($("#kamera-teilen"), j && j.besitzer ? filme.slice(1) : []);
   }
