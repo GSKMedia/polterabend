@@ -91,8 +91,14 @@
   .gross-kopf{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 6px}
   .gross-kopf .wer{font-size:15px;color:#d8d2c6;line-height:1.3}
   .gross-kopf .wer b{display:block;color:var(--paper);font-weight:400;font-size:17px}
-  .gross-bild{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 10px;touch-action:pan-y pinch-zoom}
-  .gross-bild img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 20px 60px -20px #000;background:#2a2926}
+  .gross-bild{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 10px;touch-action:pan-y pinch-zoom;overflow:hidden}
+  .gross-bild img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 20px 60px -20px #000;background:#2a2926;will-change:transform}
+  .gross-bild img.gleitet{transition:transform .22s ease-out,opacity .22s ease-out}
+  .pfeil{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:0;background:rgba(20,19,18,.62);color:var(--paper);display:grid;place-items:center;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+  .pfeil svg{width:26px;height:26px}
+  .pfeil:hover{background:rgba(20,19,18,.85)}
+  .pfeil:active{transform:translateY(-50%) scale(.92)}
+  .pfeil.links{left:8px}.pfeil.rechts{right:8px}
   .gross-fuss{display:flex;align-items:center;gap:8px;justify-content:center;padding:10px 10px calc(14px + env(safe-area-inset-bottom))}
   .gross-fuss .btn{padding:8px 14px;letter-spacing:.1em;flex:0 1 auto}
   .rund{width:48px;height:48px;border-radius:50%;border:1px solid var(--soft);background:transparent;color:var(--paper);cursor:pointer;display:inline-grid;place-items:center;flex:none}
@@ -167,12 +173,14 @@
     <div class="wer" id="gross-wer"></div>
     <button class="rund" id="schliessen" type="button" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
-  <div class="gross-bild" id="gross-flaeche"><img id="gross-bild" alt=""></div>
+  <div class="gross-bild" id="gross-flaeche">
+    <img id="gross-bild" alt="">
+    <button class="pfeil links" id="zurueck" type="button" aria-label="Vorheriges Foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="pfeil rechts" id="weiter" type="button" aria-label="Nächstes Foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
   <div class="gross-fuss">
-    <button class="rund" id="zurueck" type="button" aria-label="Vorheriges Foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="btn gold" id="gross-teilen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg>Teilen</button>
     <button class="btn" id="gross-laden" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Laden</button>
-    <button class="rund" id="weiter" type="button" aria-label="Nächstes Foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
   <p class="meldung" id="gross-meldung" role="status" aria-live="polite" hidden></p>
 </dialog>
@@ -386,28 +394,49 @@
 
   // ---------- Großansicht ----------
   const dlg = $("#gross"); let pos = 0;
-  function zeigen(i){
+  // Sofort wechseln: erst das schon geladene Vorschaubild, dann das scharfe nachladen. Die Nachbarn liegen schon bereit.
+  const scharf = new Map();
+  function scharfLaden(f){
+    if(!f || scharf.has(f.datei)) return scharf.get(f && f.datei);
+    const p = new Promise(ok => { const i = new Image(); i.onload = () => ok(i.src); i.onerror = () => ok(null); i.src = bildUrl(f, 1600); });
+    scharf.set(f.datei, p); return p;
+  }
+  let blobTimer = 0;
+  function zeigen(i, richtung){
     if(!sichtbar.length) return;
-    pos = (i + sichtbar.length) % sichtbar.length; const f = sichtbar[pos];
-    $("#gross-bild").src = bildUrl(f, 1600); $("#gross-bild").alt = "Foto von " + f.name + ", " + uhr(f.zeit);
+    pos = (i + sichtbar.length) % sichtbar.length; const f = sichtbar[pos], img = $("#gross-bild"), jetzt = pos;
+    img.classList.remove("gleitet"); img.style.transform = richtung ? "translateX(" + (richtung * 40) + "px)" : ""; img.style.opacity = richtung ? ".4" : "";
+    img.src = bildUrl(f, 500);
+    requestAnimationFrame(() => { img.classList.add("gleitet"); img.style.transform = ""; img.style.opacity = ""; });
+    scharfLaden(f).then(src => { if(src && pos === jetzt && dlg.open) img.src = src; });
+    scharfLaden(sichtbar[(pos + 1) % sichtbar.length]); scharfLaden(sichtbar[(pos - 1 + sichtbar.length) % sichtbar.length]);
+    img.alt = "Foto von " + f.name + ", " + uhr(f.zeit);
     const w = $("#gross-wer"); w.textContent = ""; w.append(el("b", null, f.name), uhr(f.zeit) + " · " + (pos + 1) + " von " + sichtbar.length);
     melden($("#gross-meldung"), "");
-    vorladen(f);
+    // Die Datei fürs Teilen erst holen, wenn man kurz auf dem Bild bleibt (sonst bremst es das Blättern)
+    clearTimeout(blobTimer); blobTimer = setTimeout(() => { if(pos === jetzt && dlg.open) vorladen(f); }, 900);
+    $("#zurueck").hidden = $("#weiter").hidden = sichtbar.length < 2;
     if(!dlg.open) dlg.showModal();
   }
-  $("#zurueck").addEventListener("click", () => zeigen(pos - 1));
-  $("#weiter").addEventListener("click", () => zeigen(pos + 1));
+  $("#zurueck").addEventListener("click", () => zeigen(pos - 1, -1));
+  $("#weiter").addEventListener("click", () => zeigen(pos + 1, 1));
   $("#schliessen").addEventListener("click", () => dlg.close());
   $("#gross-teilen").addEventListener("click", () => teilen([sichtbar[pos]], $("#gross-meldung")));
   $("#gross-laden").addEventListener("click", () => herunterladen([sichtbar[pos]], $("#gross-meldung")));
-  document.addEventListener("keydown", e => { if(!dlg.open) return; if(e.key === "ArrowLeft") zeigen(pos - 1); if(e.key === "ArrowRight") zeigen(pos + 1); });
-  // Wischen zum Blättern
+  document.addEventListener("keydown", e => { if(!dlg.open) return; if(e.key === "ArrowLeft") zeigen(pos - 1, -1); if(e.key === "ArrowRight") zeigen(pos + 1, 1); });
+  // Wischen zum Blättern: das Bild folgt dem Finger, ab 40px wird gewechselt
   let startX = null;
-  $("#gross-flaeche").addEventListener("touchstart", e => { startX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
-  $("#gross-flaeche").addEventListener("touchend", e => {
+  const fl = $("#gross-flaeche");
+  fl.addEventListener("touchstart", e => { startX = e.touches.length === 1 && !e.target.closest(".pfeil") ? e.touches[0].clientX : null; $("#gross-bild").classList.remove("gleitet"); }, { passive: true });
+  fl.addEventListener("touchmove", e => { if(startX == null || e.touches.length !== 1) return; $("#gross-bild").style.transform = "translateX(" + (e.touches[0].clientX - startX) + "px)"; }, { passive: true });
+  const wischEnde = e => {
     if(startX == null) return; const dx = e.changedTouches[0].clientX - startX; startX = null;
-    if(Math.abs(dx) > 50) zeigen(pos + (dx < 0 ? 1 : -1));
-  });
+    const img = $("#gross-bild");
+    if(Math.abs(dx) > 40 && sichtbar.length > 1) zeigen(pos + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    else { img.classList.add("gleitet"); img.style.transform = ""; }
+  };
+  fl.addEventListener("touchend", wischEnde);
+  fl.addEventListener("touchcancel", wischEnde);
   $("#gross-flaeche").addEventListener("click", e => { if(e.target.id === "gross-flaeche") dlg.close(); });
 
   aufbauen();

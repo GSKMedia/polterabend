@@ -132,6 +132,24 @@
   /* Dialog */
   dialog{margin:auto;border:0;border-radius:8px;padding:0;width:min(640px,94vw);background:var(--card);color:var(--ink);box-shadow:0 30px 80px -30px rgba(0,0,0,.5)}
   dialog::backdrop{background:rgba(42,42,40,.45)}
+  .foto img{cursor:zoom-in}
+  #gross{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;background:#141312;color:#fffdf9;box-shadow:none}
+  #gross[open]{display:flex;flex-direction:column}
+  #gross::backdrop{background:#141312}
+  .gross-kopf{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;font-size:14px;color:rgba(255,253,249,.75)}
+  .gross-kopf b{color:#fffdf9;font-weight:500;margin-right:8px}
+  .gross-bild{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 10px 18px;overflow:hidden;touch-action:pan-y pinch-zoom}
+  .gross-bild img{max-width:100%;max-height:100%;object-fit:contain;background:#2a2926;will-change:transform}
+  .gross-bild img.gleitet{transition:transform .22s ease-out,opacity .22s ease-out}
+  .gross-bild img.aus{opacity:.45;filter:grayscale(1)}
+  .pfeil,.zu{border:0;border-radius:50%;background:rgba(255,253,249,.14);color:#fffdf9;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .pfeil{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;z-index:2;background:rgba(20,19,18,.62)}
+  .pfeil:hover,.zu:hover{background:rgba(20,19,18,.88)}
+  .pfeil:active{transform:translateY(-50%) scale(.92)}
+  .pfeil.links{left:8px}.pfeil.rechts{right:8px}
+  .zu{width:44px;height:44px}
+  .pfeil svg,.zu svg{width:24px;height:24px}
+  #gross :focus-visible{outline:2px solid #d2b77a;outline-offset:2px}
   dialog form{padding:28px 32px 26px}
   dialog h2{font-family:"Great Vibes",cursive;font-weight:400;font-size:38px;color:var(--gold-tief);line-height:1.1;margin-bottom:6px}
   .feld{display:block;font-size:12px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:18px 0 6px}
@@ -248,6 +266,15 @@
   <section class="flaeche" id="flaeche" role="tabpanel"></section>
 </div>
 
+<dialog id="gross" aria-label="Foto groß">
+  <div class="gross-kopf"><div id="gross-wer"></div><button class="zu" id="gross-zu" type="button" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="gross-bild" id="gross-flaeche">
+    <img id="gross-bild" alt="">
+    <button class="pfeil links" id="gross-zurueck" type="button" aria-label="Vorheriges Foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="pfeil rechts" id="gross-weiter" type="button" aria-label="Nächstes Foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</dialog>
+
 <dialog id="dlg">
   <form id="dlg-form" method="dialog">
     <h2 id="dlg-titel">Eintrag bearbeiten</h2>
@@ -269,9 +296,10 @@
       <button type="button" class="plus" id="d-essen-plus">+ Gericht</button>
       <span class="feld">Zapfen (Personen pro Schicht)</span>
       <div class="zapf-raster" id="d-zapfen"></div>
-      <label class="haken"><input type="checkbox" id="d-einspringen"> Springt bei Bedarf kurz ein</label>
+      <label class="haken"><input type="checkbox" id="d-einspringen"> Hilft beim Zapfen bei Bedarf aus</label>
       <span class="feld">Grillen (Personen pro Stunde)</span>
       <div class="zapf-raster" id="d-grillen"></div>
+      <label class="haken"><input type="checkbox" id="d-grill-hilfe"> Hilft am Grill bei Bedarf aus</label>
     </div>
     <label class="feld" for="d-nachricht">Nachricht</label>
     <textarea class="eingabe" id="d-nachricht" maxlength="300"></textarea>
@@ -306,7 +334,7 @@
 
   let zugang = JSON.parse(localStorage.getItem(ADMIN_KEY) || "null");
   let stand = { eintraege: [], fotos: [], galerie: false, ordner: "", rolle: "", ohneFoto: [] };
-  let reiter = "zusagen", suche = "";
+  let reiter = "zusagen", suche = "", grossListe = [], grossPos = 0;
 
   // ---------- Zugang ----------
   const m = location.hash.match(/k=([\w-]+)/);
@@ -428,8 +456,9 @@
       if(e.von && e.von !== "Gast") name.appendChild(el("div","klein","zuletzt geändert: " + e.von));
       const essen = el("td"); (e.essen || []).forEach(g => essen.appendChild(el("div", null, g.text ? g.kat + ": " + g.text : g.kat))); if(!(e.essen || []).length) essen.appendChild(el("span","klein","nichts"));
       const zapf = el("td"); C.zapfen.filter(s => (e.zapfen || {})[s.id]).forEach(s => zapf.appendChild(el("div", null, s.label + " · " + e.zapfen[s.id]))); if(!zapf.children.length) zapf.appendChild(el("span","klein","keine"));
-      if(e.einspringen) zapf.appendChild(el("div","marke ja","springt ein"));
+      if(e.einspringen) zapf.appendChild(el("div","marke ja","hilft beim Zapfen aus"));
       GRILL.filter(s => (e.zapfen || {})[s.id]).forEach(s => { if(zapf.firstChild && zapf.firstChild.className === "klein") zapf.firstChild.remove(); zapf.appendChild(el("div", null, "Grill " + s.label + " · " + e.zapfen[s.id])); });
+      if(e.grillHilfe){ if(zapf.firstChild && zapf.firstChild.className === "klein") zapf.firstChild.remove(); zapf.appendChild(el("div","marke ja","hilft am Grill aus")); }
       const keinFoto = (stand.ohneFoto || []).filter(x => x.id === e.id).map(x => x.name);
       if(keinFoto.length) name.appendChild(el("div","marke nein", "nicht in Galerie: " + keinFoto.join(", ")));
       const an = el("td","num"); an.append(datum(e.erst));
@@ -482,14 +511,15 @@
   function zZapfen(f){
     kopf(f, "Zapfplan");
     schichtZeilen(f, C.zapfen);
-    const springer = zusagen().filter(e => e.einspringen && passt(e.name));
-    if(springer.length){
-      const r = el("div","springer"); r.appendChild(el("div","zeit","Springen bei Bedarf ein"));
-      const namen = el("div"); springer.forEach((e, i) => { if(i) namen.append(", "); namen.appendChild(hervor(e.name)); });
+    const helfer = feld => {
+      const wer = zusagen().filter(e => e[feld] && passt(e.name)); if(!wer.length) return;
+      const r = el("div","springer"); r.appendChild(el("div","zeit","Helfen bei Bedarf aus"));
+      const namen = el("div"); wer.forEach((e, i) => { if(i) namen.append(", "); namen.appendChild(hervor(e.name)); });
       r.appendChild(namen); f.appendChild(r);
-    }
+    };
+    helfer("einspringen");
     const vorher = f.children.length;
-    if(GRILL.length){ kopf(f, "Grillplan"); schichtZeilen(f, GRILL); if(suche && f.children.length === vorher + 1) f.lastChild.remove(); }
+    if(GRILL.length){ kopf(f, "Grillplan"); schichtZeilen(f, GRILL); helfer("grillHilfe"); if(suche && f.children.length === vorher + 1) f.lastChild.remove(); }
     if(f.children.length === 1) leer(f, "");
   }
   function schichtZeilen(f, liste){
@@ -551,10 +581,12 @@
     const liste = stand.fotos.filter(x => passt(x.name));
     if(!liste.length) return leer(f, "Noch keine Fotos. Die Kamera öffnet am 15. Mai um 18 Uhr.");
     const box = el("div","fotos");
-    liste.forEach(x => {
+    grossListe = liste;
+    liste.forEach((x, i) => {
       const d = el("figure","foto"), img = el("img"); img.loading = box.children.length < 12 ? "eager" : "lazy"; img.alt = "Foto von " + x.name;
       img.src = DEMO ? x.vorschau : "https://drive.google.com/thumbnail?id=" + encodeURIComponent(x.datei) + "&sz=w600";
       const u = el("figcaption","unter"), n = el("span"); n.appendChild(hervor(x.name)); u.append(n, el("span","num", zeitpunkt(x.zeit)));
+      img.addEventListener("click", () => grossZeigen(i));
       d.append(img, u);
       if(x.versteckt){ d.classList.add("versteckt"); d.appendChild(el("span","marke nein versteckt-marke","Ausgeblendet")); }
       if(brautpaar()){
@@ -574,6 +606,39 @@
   }
 
   $("#suche").addEventListener("input", e => { suche = norm(e.target.value); zeichnen(); });
+
+  // ---------- Foto groß ansehen ----------
+  const gross = $("#gross"), grossImg = $("#gross-bild"), scharf = new Map();
+  const bildUrl = (x, w) => DEMO ? x.vorschau : "https://drive.google.com/thumbnail?id=" + encodeURIComponent(x.datei) + "&sz=w" + w;
+  function scharfLaden(x){
+    if(!x) return Promise.resolve(null);
+    if(!scharf.has(x.datei)) scharf.set(x.datei, new Promise(ok => { const i = new Image(); i.onload = () => ok(i.src); i.onerror = () => ok(null); i.src = bildUrl(x, 1600); }));
+    return scharf.get(x.datei);
+  }
+  function grossZeigen(i, richtung){
+    const n = grossListe.length; if(!n) return;
+    grossPos = (i + n) % n; const x = grossListe[grossPos], jetzt = grossPos;
+    grossImg.classList.remove("gleitet"); grossImg.style.transform = richtung ? "translateX(" + (richtung * 40) + "px)" : ""; grossImg.style.opacity = richtung ? ".4" : "";
+    grossImg.src = bildUrl(x, 600); grossImg.alt = "Foto von " + x.name; grossImg.classList.toggle("aus", !!x.versteckt);
+    requestAnimationFrame(() => { grossImg.classList.add("gleitet"); grossImg.style.transform = ""; grossImg.style.opacity = ""; });
+    scharfLaden(x).then(src => { if(src && grossPos === jetzt && gross.open) grossImg.src = src; });
+    scharfLaden(grossListe[(grossPos + 1) % n]); scharfLaden(grossListe[(grossPos - 1 + n) % n]);
+    const w = $("#gross-wer"); w.textContent = ""; w.append(el("b", null, x.name), zeitpunkt(x.zeit) + " · " + (grossPos + 1) + " von " + n + (x.versteckt ? " · ausgeblendet" : ""));
+    $("#gross-zurueck").hidden = $("#gross-weiter").hidden = n < 2;
+    if(!gross.open) gross.showModal();
+  }
+  $("#gross-zu").addEventListener("click", () => gross.close());
+  $("#gross-zurueck").addEventListener("click", () => grossZeigen(grossPos - 1, -1));
+  $("#gross-weiter").addEventListener("click", () => grossZeigen(grossPos + 1, 1));
+  document.addEventListener("keydown", e => { if(!gross.open) return; if(e.key === "ArrowLeft") grossZeigen(grossPos - 1, -1); if(e.key === "ArrowRight") grossZeigen(grossPos + 1, 1); });
+  { let startX = null; const fl = $("#gross-flaeche");
+    fl.addEventListener("touchstart", e => { startX = e.touches.length === 1 && !e.target.closest(".pfeil") ? e.touches[0].clientX : null; grossImg.classList.remove("gleitet"); }, { passive: true });
+    fl.addEventListener("touchmove", e => { if(startX != null && e.touches.length === 1) grossImg.style.transform = "translateX(" + (e.touches[0].clientX - startX) + "px)"; }, { passive: true });
+    const ende = e => { if(startX == null) return; const dx = e.changedTouches[0].clientX - startX; startX = null;
+      if(Math.abs(dx) > 40 && grossListe.length > 1) grossZeigen(grossPos + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+      else { grossImg.classList.add("gleitet"); grossImg.style.transform = ""; } };
+    fl.addEventListener("touchend", ende); fl.addEventListener("touchcancel", ende);
+    fl.addEventListener("click", e => { if(e.target === fl) gross.close(); }); }
 
   // ---------- Bearbeiten / Löschen ----------
   const dlg = $("#dlg");
@@ -603,6 +668,7 @@
       l.appendChild(i); zr.appendChild(l);
     });
     $("#d-einspringen").checked = !!(e && e.einspringen);
+    $("#d-grill-hilfe").checked = !!(e && e.grillHilfe);
     $("#d-nachricht").value = e ? e.nachricht || "" : "";
     $("#d-zusage").hidden = $("#d-status").value !== "zusage";
     $("#dlg-fehler").textContent = "";
@@ -618,7 +684,7 @@
       id: aktuell ? aktuell.id : "dash-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
       name, status: $("#d-status").value, personen: +$("#d-personen").value || 1,
       essen: [...$("#d-essen").children].map(r => ({ kat: r.querySelector("select").value, text: r.querySelector("input").value.trim() })),
-      zapfen, einspringen: $("#d-einspringen").checked, nachricht: $("#d-nachricht").value.trim()
+      zapfen, einspringen: $("#d-einspringen").checked, grillHilfe: $("#d-grill-hilfe").checked, nachricht: $("#d-nachricht").value.trim()
     };
     const b = $("#dlg-speichern"); b.disabled = true;
     try{
@@ -642,7 +708,7 @@
       demo = { galerie: false, ohneFoto: [{ id:"b", name:"Oma Gisela" }], eintraege: [
         { id:"a", name:"Lisa & Tom Müller", status:"zusage", personen:2, erst:"2027-01-10T10:00:00Z", zeit:"2027-02-02T18:20:00Z", essen:[{kat:"Salat",text:"Nudelsalat"},{kat:"Brot & Dips",text:"Tzatziki"}], zapfen:{z18:1,z21:2}, nachricht:"Wir freuen uns so sehr!", von:"Gast" },
         { id:"b", name:"Oma Gisela", status:"zusage", personen:1, erst:"2027-01-12T09:00:00Z", zeit:"2027-01-12T09:00:00Z", essen:[{kat:"Salat",text:"Nudelsalat"}], zapfen:{}, einspringen:true, nachricht:"", von:"Gast" },
-        { id:"c", name:"Kevin Schulte", status:"zusage", personen:3, erst:"2027-04-05T20:00:00Z", zeit:"2027-04-05T20:00:00Z", essen:[{kat:"Fingerfood",text:"Frikadellen"}], zapfen:{z18:2,z19:3,g19:1}, nachricht:"Bin glutenfrei unterwegs.", von:"Trauzeugen" },
+        { id:"c", name:"Kevin Schulte", status:"zusage", personen:3, erst:"2027-04-05T20:00:00Z", zeit:"2027-04-05T20:00:00Z", essen:[{kat:"Fingerfood",text:"Frikadellen"}], zapfen:{z18:2,z19:3,g19:1}, grillHilfe:true, nachricht:"Bin glutenfrei unterwegs.", von:"Trauzeugen" },
         { id:"d", name:"Familie Brandt", status:"absage", personen:0, erst:"2027-02-01T12:00:00Z", zeit:"2027-02-01T12:00:00Z", essen:[], zapfen:{}, nachricht:"Leider im Urlaub, feiert schön!", von:"Gast" }
       ], fotos: [
         { datei:"f1", name:"Lisa & Tom Müller", zeit:"2027-05-15T19:12:00Z", vorschau: svg("#8a6a4a","Foto 1") },

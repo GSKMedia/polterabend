@@ -50,6 +50,22 @@
   .hero-aktion{margin-top:24px}
   .fotos-teil p{max-width:30em;margin:0 auto}
   .fotos-teil .btn{margin-top:20px}
+  /* Nach dem Abend: Fotos als dunkle Karte ganz oben */
+  .fotos-teil.vorn{margin-top:clamp(28px,6vw,40px);background:#1f1e1c;color:#f5f2ec;border-radius:6px;padding:clamp(30px,7vw,44px) clamp(22px,6vw,40px);box-shadow:0 18px 50px -24px rgba(0,0,0,.6)}
+  .fotos-teil.vorn h2.script{color:#d2b77a}
+  .fotos-teil.vorn p{color:#d8d2c6}
+  .fotos-teil.vorn .btn{background:#f5f2ec;color:#1f1e1c;border-color:#f5f2ec;min-height:52px;padding:12px 30px}
+  .fotos-teil.vorn .btn:hover{background:#d2b77a;border-color:#d2b77a}
+  .fotos-teil.vorn :focus-visible{outline-color:#d2b77a}
+  .fotos-faecher{display:flex;justify-content:center;margin:6px 0 22px;padding-top:6px}
+  .fotos-faecher a{display:block;width:clamp(78px,22vw,120px);background:#fffdf9;padding:5px 5px 14px;box-shadow:0 10px 24px -10px rgba(0,0,0,.7);margin:0 -8px;transition:transform .2s ease-out}
+  .fotos-faecher a:nth-child(1){transform:rotate(-7deg) translateY(6px)}
+  .fotos-faecher a:nth-child(2){transform:rotate(-2deg)}
+  .fotos-faecher a:nth-child(3){transform:rotate(3deg) translateY(2px)}
+  .fotos-faecher a:nth-child(4){transform:rotate(8deg) translateY(8px)}
+  .fotos-faecher a:hover{transform:rotate(0) translateY(-4px);z-index:1}
+  .fotos-faecher img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#3a3834}
+  @media (prefers-reduced-motion:reduce){.fotos-faecher a{transition:none}}
 
   /* ---------- Abschnitte ---------- */
   main{max-width:640px;margin:0 auto;padding:0 clamp(16px,5vw,32px) 40px}
@@ -390,15 +406,16 @@
 
           <fieldset>
             <legend class="feld">Zapfen</legend>
-            <p class="klein">Jede Schicht dauert eine Stunde, drei Leute stehen am Zapfhahn. Wie viele von euch zapfen mit?</p>
+            <p class="klein">Über jede helfende Hand am Zapfhahn sind wir sehr dankbar. Eine Schicht dauert eine Stunde, drei Leute zapfen zusammen. Wenn ihr mögt, tragt ein, wie viele von euch mitmachen.</p>
             <div class="schichten" id="schichten"></div>
-            <label class="einspringen"><input type="checkbox" id="einspringen"><span>Wir springen bei Bedarf auch mal kurz ein<small>Zum Beispiel, wenn jemand Pause braucht.</small></span></label>
+            <label class="einspringen"><input type="checkbox" id="einspringen"><span>Wir helfen beim Zapfen gern aus, wenn jemand gebraucht wird<small>Auch wenn alle Schichten schon vergeben sind, zum Beispiel, wenn jemand Pause braucht.</small></span></label>
           </fieldset>
 
           <fieldset>
             <legend class="feld">Grillen</legend>
-            <p class="klein">Am Grill stehen pro Stunde zwei Leute. Wie viele von euch grillen mit?</p>
+            <p class="klein">Auch am Grill freuen wir uns sehr über Unterstützung. Pro Stunde grillen zwei Leute zusammen. Wie viele von euch mögen mit anpacken?</p>
             <div class="schichten" id="grill-schichten"></div>
+            <label class="einspringen"><input type="checkbox" id="grill-hilfe"><span>Wir helfen am Grill gern aus, wenn jemand gebraucht wird<small>Auch wenn alle Schichten schon vergeben sind, zum Beispiel zum Ablösen.</small></span></label>
           </fieldset>
         </div>
 
@@ -446,6 +463,7 @@
   <!-- Galerie: vor der Freigabe ein Hinweis, danach der Weg zu den Fotos -->
   <section class="teil fotos-teil" id="fotos">
     <h2 class="script">Die Fotos</h2>
+    <div class="fotos-faecher" id="fotos-faecher" hidden></div>
     <p id="fotos-text">Hier könnt ihr nach der Party alle Bilder aus der Einwegkamera ansehen, sobald wir sie freigegeben haben. Eure eigenen, nach Namen sortiert oder alle der Reihe nach.</p>
     <a class="btn" href="galerie.html" id="fotos-link">Zur Galerie</a>
   </section>
@@ -645,6 +663,7 @@
     ALLE_SCHICHTEN.forEach(s => zapfWahl[s.id] = eigen.zapfen[s.id] || 0);
     zapfAktualisieren();
     $("#einspringen").checked = !!eigen.einspringen;
+    $("#grill-hilfe").checked = !!eigen.grillHilfe;
     $("#nachricht").value = eigen.nachricht || "";
     $("#senden").textContent = "Änderung speichern";
   }
@@ -660,9 +679,9 @@
     if(zusage){
       zeile("Buffet", eigen.essen.length ? eigen.essen.map(g => g.text ? g.kat + ": " + g.text : g.kat).join(", ") : "nichts eingetragen");
       const z = C.zapfen.filter(s => eigen.zapfen[s.id]).map(s => s.label + " (" + eigen.zapfen[s.id] + ")");
-      zeile("Zapfen", (z.length ? z.join(", ") : "keine Schicht") + (eigen.einspringen ? ", springt bei Bedarf ein" : ""));
+      zeile("Zapfen", (z.length ? z.join(", ") : "keine Schicht") + (eigen.einspringen ? ", hilft bei Bedarf aus" : ""));
       const g = GRILL.filter(s => eigen.zapfen[s.id]).map(s => s.label + " (" + eigen.zapfen[s.id] + ")");
-      if(GRILL.length) zeile("Grillen", g.length ? g.join(", ") : "keine Schicht");
+      if(GRILL.length) zeile("Grillen", (g.length ? g.join(", ") : "keine Schicht") + (eigen.grillHilfe ? ", hilft bei Bedarf aus" : ""));
     }
     if(eigen.nachricht) zeile("Nachricht", eigen.nachricht);
     dl.hidden = !dl.children.length;
@@ -738,7 +757,7 @@
   function demoAlle(){ return JSON.parse(localStorage.getItem("polterabend-demo") || "[]"); }
   function demoAuswerten(rows){
     const z = rows.filter(r => r.status === "zusage");
-    return { eintraege: z.map(r => ({ name:r.name, personen:r.personen, essen:r.essen, zapfen:r.zapfen, einspringen:!!r.einspringen })),
+    return { eintraege: z.map(r => ({ name:r.name, personen:r.personen, essen:r.essen, zapfen:r.zapfen, einspringen:!!r.einspringen, grillHilfe:!!r.grillHilfe })),
              zusagen: z.length, personen: z.reduce((s,r) => s + (+r.personen || 0), 0) };
   }
 
@@ -747,15 +766,36 @@
     try{
       const r = await fetch(C.SCRIPT_URL + "?t=" + Date.now() + (eigen.name ? "&id=" + encodeURIComponent(eigen.id) : ""));
       const j = await r.json();
-      if(j.ok){ daten = j.data; if("eigen" in j) eigenAbgleichen(j.eigen); zeigen(); if(j.galerie) galerieFrei(); }
+      if(j.ok){ daten = j.data; if("eigen" in j) eigenAbgleichen(j.eigen); zeigen(); if(j.galerie) galerieFrei(); else if(new Date() > new Date(C.kamera.bis)) fotosNachVorn(); }
     }catch(e){ /* Liste bleibt leer, Formular funktioniert trotzdem */ }
   }
 
   // Nach unserer Freigabe: Fotos ganz nach vorn holen
+  function fotosNachVorn(){
+    const t = $("#fotos"); t.classList.add("vorn"); document.querySelector("main").prepend(t);
+    if(!t.classList.contains("frei")){
+      $("#fotos-text").textContent = "Danke für diesen Abend! Eure Bilder werden gerade entwickelt. Sobald wir sie freigeben, findet ihr sie genau hier.";
+      $("#fotos-link").hidden = true;
+    }
+  }
+  let faecherGeladen = false;
   function galerieFrei(){
+    $("#fotos").classList.add("frei"); fotosNachVorn();
     $("#fotos-text").textContent = "Die Fotos sind da! Schaut euch eure eigenen an, alle nach Namen oder den ganzen Abend der Reihe nach. Einzelne Bilder könnt ihr groß ansehen, herunterladen und teilen.";
-    $("#fotos-link").classList.add("dunkel"); $("#fotos-link").textContent = "Fotos ansehen";
+    $("#fotos-link").hidden = false; $("#fotos-link").textContent = "Alle Fotos ansehen";
     $("#hero-aktion").textContent = "Zu den Fotos"; $("#hero-aktion").href = "galerie.html";
+    if(faecherGeladen || !C.SCRIPT_URL) return; faecherGeladen = true;
+    // Ein paar Bilder als kleiner Fächer, damit man sofort sieht: hier sind die Fotos
+    fetch(C.SCRIPT_URL + "?galerie=1&t=" + Date.now()).then(r => r.json()).then(j => {
+      const f = (j && j.fotos) || []; if(!f.length) return;
+      const box = $("#fotos-faecher"), schritt = Math.max(1, Math.floor(f.length / 4));
+      for(let i = 0; i < f.length && box.children.length < 4; i += schritt){
+        const a = el("a"), img = el("img"); a.href = "galerie.html"; a.tabIndex = -1; a.setAttribute("aria-hidden", "true");
+        img.alt = ""; img.loading = "lazy"; img.src = "https://drive.google.com/thumbnail?id=" + encodeURIComponent(f[i].datei) + "&sz=w300";
+        a.appendChild(img); box.appendChild(a);
+      }
+      box.hidden = false;
+    }).catch(() => {});
   }
 
   // Stand aus der Tabelle übernehmen: Brautpaar oder Trauzeugen können Einträge im Dashboard ändern oder löschen
@@ -768,14 +808,14 @@
       $("#personen").value = 1; personenGesetzt = false;
       gerichte.textContent = ""; plusText();
       ALLE_SCHICHTEN.forEach(x => zapfWahl[x.id] = 0);
-      $("#einspringen").checked = false;
+      $("#einspringen").checked = $("#grill-hilfe").checked = false;
       $("#nachricht").value = ""; $("#senden").textContent = "Antwort senden";
       $("#bestaetigung").hidden = true; $("#formular").hidden = false;
       $("#geloescht").textContent ="Euer Eintrag wurde vom Brautpaar gelöscht. Falls das nicht abgesprochen war, tragt euch einfach neu ein oder schreibt uns kurz.";
       return;
     }
-    const neu = { name: s.name, status: s.status, personen: s.personen, essen: s.essen || [], zapfen: s.zapfen || {}, einspringen: !!s.einspringen, nachricht: s.nachricht || "", erst: s.erst || eigen.erst, ohneFoto: s.ohneFoto || [] };
-    if(JSON.stringify(neu) === JSON.stringify({ name: eigen.name, status: eigen.status, personen: eigen.personen, essen: eigen.essen, zapfen: eigen.zapfen, einspringen: !!eigen.einspringen, nachricht: eigen.nachricht || "", erst: eigen.erst, ohneFoto: eigen.ohneFoto || [] })) return;
+    const neu = { name: s.name, status: s.status, personen: s.personen, essen: s.essen || [], zapfen: s.zapfen || {}, einspringen: !!s.einspringen, grillHilfe: !!s.grillHilfe, nachricht: s.nachricht || "", erst: s.erst || eigen.erst, ohneFoto: s.ohneFoto || [] };
+    if(JSON.stringify(neu) === JSON.stringify({ name: eigen.name, status: eigen.status, personen: eigen.personen, essen: eigen.essen, zapfen: eigen.zapfen, einspringen: !!eigen.einspringen, grillHilfe: !!eigen.grillHilfe, nachricht: eigen.nachricht || "", erst: eigen.erst, ohneFoto: eigen.ohneFoto || [] })) return;
     eigen = Object.assign(eigen, neu);
     localStorage.setItem(KEY, JSON.stringify(eigen));
     formularFuellen();
@@ -849,9 +889,10 @@
       z.append(el("span", null, s.label), rechts);
       plan.appendChild(z);
     }));
-    const plan = $("#zapfplan");
-    const springer = daten.eintraege.filter(e => e.einspringen).map(e => e.name);
-    if(springer.length){ const p = el("p","springer"); p.append(el("b", null, "Springen bei Bedarf ein: "), springer.join(", ")); plan.appendChild(p); }
+    [["einspringen", "#zapfplan"], ["grillHilfe", "#grillplan"]].forEach(([feld, ziel]) => {
+      const wer = daten.eintraege.filter(e => e[feld]).map(e => e.name);
+      if(wer.length){ const p = el("p","springer"); p.append(el("b", null, "Helfen bei Bedarf aus: "), wer.join(", ")); $(ziel).appendChild(p); }
+    });
     zapfAktualisieren();
   }
 
@@ -876,6 +917,7 @@
       essen: zusage ? gerichteLesen() : [],
       zapfen,
       einspringen: zusage && $("#einspringen").checked,
+      grillHilfe: zusage && $("#grill-hilfe").checked,
       nachricht: $("#nachricht").value.trim()
     };
     const btn = $("#senden"), alt = btn.textContent; btn.disabled = true; btn.textContent = "Wird gesendet ...";
@@ -1160,7 +1202,7 @@
     finally{ sendet = false; knopf.classList.remove("spult"); knopf.disabled = uebrig <= 0; if(uebrig <= 0) sucherAus(); }
   }
 
-  // Film-Look: warm, Körnung, dunkle Ecken, Datumsstempel wie bei einer Einwegkamera
+  // Film-Look: warm, Körnung, dunkle Ecken, Uhrzeit-Stempel wie bei einer Einwegkamera
   function filmLook(img, qw, qh){
     const max = 1600, f = Math.min(1, max / Math.max(qw, qh));
     const w = Math.round(qw * f), h = Math.round(qh * f);
@@ -1182,7 +1224,7 @@
     const fs = Math.round(Math.min(w, h) * .045);
     x.font = "bold " + fs + "px 'Courier New', monospace"; x.textAlign = "right"; x.textBaseline = "bottom";
     x.shadowColor = "rgba(255,90,20,.9)"; x.shadowBlur = fs * .4; x.fillStyle = "#ff8a3a";
-    x.fillText(K.stempel, w - fs * 1.2, h - fs * .9);
+    const t = new Date(); x.fillText(String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0"), w - fs * 1.2, h - fs * .9);
     return c.toDataURL("image/jpeg", .85);
   }
 
