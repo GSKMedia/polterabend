@@ -907,8 +907,8 @@
   function teilenZeigen(box, liste){
     box.textContent = ""; box.hidden = !liste.length;
     if(!liste.length) return;
-    box.append(el("p","t-titel","Filme für die anderen"),
-      el("p","t-text","Jede Person hat ihren eigenen Film mit " + C.kamera.fotos + " Bildern. Schickt ihnen ihren Link, dann knipsen sie am eigenen Handy."));
+    box.append(el("p","t-titel","Mehrere Gäste angemeldet?"),
+      el("p","t-text","Jeder Gast bekommt " + C.kamera.fotos + " eigene Fotos. Teilt hier den Link, dann knipst jeder mit dem eigenen Handy."));
     liste.forEach(f => {
       const z = el("div","t-zeile"), b = el("button", null, "Link teilen"); b.type = "button";
       b.setAttribute("aria-label", "Film-Link für " + f.name + " teilen");
