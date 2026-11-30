@@ -1216,7 +1216,14 @@
       schliessen();
       window.scrollTo({ top: 0, behavior: "instant" });
       // Mit Zusage: kurz danach sanft zur Kamera-Karte, damit niemand sie übersieht
-      if(!$("#b-kamera").hidden) setTimeout(() => $("#b-kamera").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" }), 700);
+      // Ziel: oben "Alina + Gino", darunter der Anfang der Kamera-Karte, damit man sieht, dass es weitergeht.
+      // Auf großen Bildschirmen (Kamera-Karte passt schon) wird nicht gescrollt.
+      if(!$("#b-kamera").hidden) setTimeout(() => {
+        const k = $("#b-kamera").getBoundingClientRect();
+        if(k.top + 120 < innerHeight) return;
+        const ziel = $(".karte-text .namen").getBoundingClientRect().top + scrollY - 16;
+        window.scrollTo({ top: Math.max(0, ziel), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      }, 700);
     }catch(e){
       meldung(e.message.includes("fetch") ? "Senden hat nicht geklappt. Bitte prüft eure Internetverbindung und versucht es nochmal." : e.message);
     }finally{ btn.disabled = false; btn.textContent = fluss.hidden ? "Weiter" : alt; }

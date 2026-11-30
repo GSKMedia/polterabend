@@ -110,6 +110,16 @@
   .nachricht{padding:16px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:220px 1fr;gap:20px}
   .nachricht .wer{font-weight:400}
   .nachricht p{max-width:70ch}
+  .nachricht.gelesen{color:var(--soft)}
+  .nachricht.gelesen .wer{font-weight:300}
+  .nachricht .punkt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gold);margin-right:8px;vertical-align:middle}
+  .gelesen-btn{margin-top:6px;min-height:36px;padding:4px 0;background:none;border:0;color:var(--soft);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .gelesen-btn:hover{color:var(--ink)}
+  .sicht{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 8px}
+  .sicht button{min-height:36px;padding:6px 14px;border:1px solid var(--line2);border-radius:999px;background:transparent;font-size:14px;color:var(--soft);cursor:pointer}
+  .sicht button:hover{background:var(--gold-soft);color:var(--ink)}
+  .sicht button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .sicht .anz{font-size:12px;margin-left:6px;opacity:.75}
 
   /* Einkauf */
   .ek-plan{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 16px;border:1px solid var(--line2);border-radius:6px;margin:4px 0 6px}
@@ -438,7 +448,7 @@
     });
 
     const tabs = [["zusagen","Zusagen", z.length], ["absagen","Absagen", absagen().length], ["buffet","Buffet", z.reduce((s, e) => s + (e.essen || []).length, 0)],
-                  ["zapfen", GRILL.length ? "Zapfen & Grill" : "Zapfen", null], ["einkauf","Einkauf", null], ["nachrichten","Nachrichten", stand.eintraege.filter(e => e.nachricht).length], ["fotos","Fotos", stand.fotos.length]];
+                  ["zapfen", GRILL.length ? "Zapfen & Grill" : "Zapfen", null], ["einkauf","Einkauf", null], ["nachrichten", "Nachrichten", ungelesen() ? ungelesen() + " neu" : stand.eintraege.filter(e => e.nachricht).length], ["fotos","Fotos", stand.fotos.length]];
     const leiste = $("#reiter"); leiste.textContent = "";
     tabs.forEach(([id, label, anz]) => {
       const b = el("button", null, label); b.type = "button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected", String(reiter === id));
@@ -628,14 +638,40 @@
     });
   }
 
+  // Gelesen/ungelesen merkt sich dieses Gerät. Ändert ein Gast seine Nachricht, ist sie wieder ungelesen.
+  const GELESEN_KEY = "polterabend-gelesen";
+  let gelesen = JSON.parse(localStorage.getItem(GELESEN_KEY) || "{}"), nachrichtSicht = "alle";
+  const nKennung = e => String(e.nachricht).length + ":" + String(e.nachricht).slice(0, 40);
+  const istGelesen = e => gelesen[e.id] === nKennung(e);
+  const ungelesen = () => stand.eintraege.filter(e => e.nachricht && !istGelesen(e)).length;
+  function gelesenSetzen(e, an){
+    if(an) gelesen[e.id] = nKennung(e); else delete gelesen[e.id];
+    localStorage.setItem(GELESEN_KEY, JSON.stringify(gelesen)); zeichnen();
+  }
   function zNachrichten(f){
-    kopf(f, "Nachrichten");
-    const liste = stand.eintraege.filter(e => e.nachricht && passt(e.name)).sort((a, b) => String(b.zeit).localeCompare(String(a.zeit)));
-    if(!liste.length) return leer(f, "Noch keine Nachrichten.");
+    const alle = stand.eintraege.filter(e => e.nachricht), neu = alle.filter(e => !istGelesen(e));
+    const extra = [];
+    if(neu.length){ const b = el("button","btn leise","Alle als gelesen"); b.type = "button"; b.addEventListener("click", () => { neu.forEach(e => gelesen[e.id] = nKennung(e)); gelesenSetzen({}, false); }); extra.push(b); }
+    kopf(f, "Nachrichten", extra);
+    const sicht = el("div","sicht"); sicht.setAttribute("role","group"); sicht.setAttribute("aria-label","Nachrichten filtern");
+    [["alle","Alle", alle.length], ["neu","Ungelesen", neu.length], ["gelesen","Gelesen", alle.length - neu.length]].forEach(([id, label, n]) => {
+      const b = el("button", null, label); b.type = "button"; b.setAttribute("aria-pressed", String(nachrichtSicht === id));
+      b.appendChild(el("span","anz num", String(n)));
+      b.addEventListener("click", () => { nachrichtSicht = id; zeichnen(); }); sicht.appendChild(b);
+    });
+    f.appendChild(sicht);
+    const liste = alle.filter(e => passt(e.name) && (nachrichtSicht === "alle" || (nachrichtSicht === "neu") !== istGelesen(e)))
+      .sort((a, b) => (istGelesen(a) - istGelesen(b)) || String(b.zeit).localeCompare(String(a.zeit)));
+    if(!liste.length) return leer(f, nachrichtSicht === "neu" ? "Alles gelesen." : nachrichtSicht === "gelesen" ? "Noch nichts als gelesen markiert." : "Noch keine Nachrichten.");
     liste.forEach(e => {
-      const r = el("div","nachricht"), w = el("div"), n = el("div","wer"); n.appendChild(hervor(e.name));
+      const g = istGelesen(e), r = el("div","nachricht" + (g ? " gelesen" : " ungelesen")), w = el("div"), n = el("div","wer");
+      if(!g) n.appendChild(el("span","punkt"));
+      n.appendChild(hervor(e.name));
       w.append(n, el("div","klein", (e.status === "zusage" ? "Zusage" : "Absage") + " · " + zeitpunkt(e.zeit)));
-      r.append(w, el("p", null, e.nachricht)); f.appendChild(r);
+      const b = el("button","gelesen-btn", g ? "Als ungelesen markieren" : "Als gelesen markieren"); b.type = "button";
+      b.addEventListener("click", () => gelesenSetzen(e, !g));
+      const t = el("div"); t.append(el("p", null, e.nachricht), b);
+      r.append(w, t); f.appendChild(r);
     });
   }
 
