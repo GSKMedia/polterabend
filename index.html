@@ -48,6 +48,8 @@
   .eckdaten{font-size:clamp(15px,4vw,18px);letter-spacing:.14em;text-transform:uppercase;line-height:1.9}
   .eckdaten strong{font-weight:600}
   .hero-aktion{margin-top:24px}
+  .fotos-teil p{max-width:30em;margin:0 auto}
+  .fotos-teil .btn{margin-top:20px}
 
   /* ---------- Abschnitte ---------- */
   main{max-width:640px;margin:0 auto;padding:0 clamp(16px,5vw,32px) 40px}
@@ -415,6 +417,13 @@
     <h3>Zapfplan</h3>
     <div id="zapfplan" class="zapf-liste"></div>
   </section>
+
+  <!-- Galerie: vor der Freigabe ein Hinweis, danach der Weg zu den Fotos -->
+  <section class="teil fotos-teil" id="fotos">
+    <h2 class="script">Die Fotos</h2>
+    <p id="fotos-text">Hier könnt ihr nach der Party alle Bilder aus der Einwegkamera ansehen, sobald wir sie freigegeben haben. Eure eigenen, nach Namen sortiert oder alle der Reihe nach.</p>
+    <a class="btn" href="galerie.html" id="fotos-link">Zur Galerie</a>
+  </section>
 </main>
 
 <footer>
@@ -670,8 +679,15 @@
     try{
       const r = await fetch(C.SCRIPT_URL + "?t=" + Date.now() + (eigen.name ? "&id=" + encodeURIComponent(eigen.id) : ""));
       const j = await r.json();
-      if(j.ok){ daten = j.data; if("eigen" in j) eigenAbgleichen(j.eigen); zeigen(); }
+      if(j.ok){ daten = j.data; if("eigen" in j) eigenAbgleichen(j.eigen); zeigen(); if(j.galerie) galerieFrei(); }
     }catch(e){ /* Liste bleibt leer, Formular funktioniert trotzdem */ }
+  }
+
+  // Nach unserer Freigabe: Fotos ganz nach vorn holen
+  function galerieFrei(){
+    $("#fotos-text").textContent = "Die Fotos sind da! Schaut euch eure eigenen an, alle nach Namen oder den ganzen Abend der Reihe nach. Einzelne Bilder könnt ihr groß ansehen, herunterladen und teilen.";
+    $("#fotos-link").classList.add("dunkel"); $("#fotos-link").textContent = "Fotos ansehen";
+    $("#hero-aktion").textContent = "Zu den Fotos"; $("#hero-aktion").href = "galerie.html";
   }
 
   // Stand aus der Tabelle übernehmen: Brautpaar oder Trauzeugen können Einträge im Dashboard ändern oder löschen

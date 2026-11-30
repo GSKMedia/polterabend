@@ -13,17 +13,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
-  :root{--gold:#d2b77a;--ink:#1f1e1c;--paper:#f5f2ec;--soft:#bdb5a6}
+  :root{--gold:#d2b77a;--ink:#1f1e1c;--paper:#f5f2ec;--soft:#bdb5a6;--linie:#3d3a35}
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:"Josefin Sans",system-ui,sans-serif;font-weight:300;font-size:17px;line-height:1.6;color:var(--paper);background:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh}
+  body.waehlt{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
   ::selection{background:var(--gold);color:var(--ink)}
   :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
   [hidden]{display:none!important}
-  header{text-align:center;padding:clamp(48px,10vw,84px) 20px clamp(28px,6vw,44px)}
+  header{text-align:center;padding:clamp(48px,10vw,84px) 20px clamp(24px,5vw,40px)}
   .script{font-family:"Great Vibes",cursive;font-weight:400;color:var(--gold);line-height:1.1}
   h1{font-size:clamp(48px,12vw,76px)}
   .unter{letter-spacing:.2em;text-transform:uppercase;font-size:14px;color:var(--soft);margin-top:6px}
-  main{max-width:1200px;margin:0 auto;padding:0 clamp(14px,4vw,32px) 70px}
+  main{max-width:1100px;margin:0 auto;padding:0 clamp(12px,4vw,32px) 70px}
 
   .entwickeln{max-width:30em;margin:0 auto;text-align:center;color:#d8d2c6}
   .entwickeln svg{width:72px;height:72px;color:var(--gold);margin:0 auto 18px;display:block}
@@ -31,29 +32,76 @@
   @keyframes dreh{to{transform:rotate(360deg)}}
   .entwickeln p{margin-bottom:10px}
 
-  .leiste{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:28px}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 22px;border:1px solid var(--paper);border-radius:999px;color:var(--paper);background:transparent;font:inherit;font-size:14px;font-weight:400;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background-color .2s,color .2s}
+  /* Ansicht wählen */
+  .ansicht{display:flex;justify-content:center;margin:0 auto 14px;background:#2a2926;border-radius:999px;padding:4px;width:max-content;max-width:100%}
+  .ansicht button{min-height:42px;padding:8px 18px;border:0;border-radius:999px;background:transparent;color:var(--soft);font:inherit;font-size:14px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+  .ansicht button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+  .ansicht button small{font-size:12px;opacity:.7;letter-spacing:0;margin-left:4px}
+  .leiste{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .anzahl{color:var(--soft);font-size:15px}
+  .tipp{text-align:center;color:var(--soft);font-size:14px;margin:0 auto 18px;max-width:34em}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 20px;border:1px solid var(--paper);border-radius:999px;color:var(--paper);background:transparent;font:inherit;font-size:14px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background-color .2s,color .2s}
   .btn:hover{background:var(--paper);color:var(--ink)}
-  .anzahl{text-align:center;color:var(--soft);font-size:15px;margin:-12px 0 24px}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+  .btn.gold:hover{background:#e2cb93}
+  .btn svg{width:18px;height:18px}
+  .btn:disabled{opacity:.45;cursor:default}
 
-  .raster{columns:4 240px;column-gap:16px}
-  .bild{break-inside:avoid;margin-bottom:16px;background:#f7f3ea;padding:9px 9px 12px;border-radius:2px;box-shadow:0 12px 30px -16px rgba(0,0,0,.8);cursor:zoom-in;border:0;display:block;width:100%;text-align:left;font:inherit;color:#3d3a35}
-  .bild img{display:block;width:100%;height:auto;background:#d9d3c7;min-height:120px}
-  .bild span{display:block;font-size:14px;margin-top:8px}
+  /* Raster */
+  .gruppe{margin-top:26px}
+  .gruppe h2{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-weight:400;font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);border-bottom:1px solid var(--linie);padding-bottom:8px;margin-bottom:14px}
+  .gruppe h2 small{color:var(--soft);letter-spacing:.04em;text-transform:none;font-size:14px}
+  .gruppe h2 button{border:0;background:none;color:var(--paper);font:inherit;font-size:13px;letter-spacing:.1em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 0}
+  .raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .bild{position:relative;background:#f7f3ea;padding:7px 7px 9px;border-radius:2px;box-shadow:0 12px 30px -16px rgba(0,0,0,.8);cursor:zoom-in;border:0;display:block;width:100%;text-align:left;font:inherit;color:#3d3a35;transition:transform .15s}
+  .bild img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;background:#d9d3c7}
+  .bild .unterschrift{display:flex;justify-content:space-between;gap:6px;font-size:13px;margin-top:6px;line-height:1.3}
+  .bild .unterschrift span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bild .unterschrift span:last-child{color:#8a8377;white-space:nowrap}
+  .bild .haken{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.25);display:none;place-items:center;color:var(--ink)}
+  .bild .haken svg{width:16px;height:16px;opacity:0}
+  body.waehlt .bild{cursor:pointer}
+  body.waehlt .bild .haken{display:grid}
+  .bild[aria-pressed=true]{transform:scale(.94);outline:3px solid var(--gold);outline-offset:0}
+  .bild[aria-pressed=true] .haken{background:var(--gold);border-color:var(--gold)}
+  .bild[aria-pressed=true] .haken svg{opacity:1}
+  .leer{text-align:center;color:var(--soft);margin-top:30px}
 
-  dialog{border:0;background:transparent;max-width:96vw;max-height:96vh;margin:auto;padding:0;color:var(--paper)}
-  dialog::backdrop{background:rgba(15,14,13,.92)}
-  dialog img{display:block;max-width:92vw;max-height:80vh;margin:0 auto;box-shadow:0 20px 60px -20px #000}
-  .gross-fuss{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
-  .gross-fuss .wer{min-width:12em;text-align:center}
-  .rund{width:48px;height:48px;border-radius:50%;border:1px solid var(--soft);background:transparent;color:var(--paper);cursor:pointer;display:inline-grid;place-items:center}
+  /* Auswahl-Leiste */
+  .auswahl{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#141312;border-top:1px solid var(--linie);padding:12px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -14px 30px -18px #000}
+  .auswahl .innen{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+  .auswahl .reihe{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .auswahl .knoepfe{justify-content:center}
+  .auswahl .knoepfe .btn{flex:1;max-width:200px}
+  .auswahl .zahl{text-align:center;font-size:15px;color:var(--soft)}
+  .auswahl .zahl b{color:var(--paper);font-weight:400}
+  .auswahl .klein-link{border:0;background:none;color:var(--paper);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 6px}
+
+  /* Großansicht */
+  dialog{border:0;background:transparent;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;margin:0;padding:0;color:var(--paper);overflow:hidden}
+  dialog[open]{display:flex;flex-direction:column}
+  dialog::backdrop{background:rgba(15,14,13,.96)}
+  .gross-kopf{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 6px}
+  .gross-kopf .wer{font-size:15px;color:#d8d2c6;line-height:1.3}
+  .gross-kopf .wer b{display:block;color:var(--paper);font-weight:400;font-size:17px}
+  .gross-bild{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 10px;touch-action:pan-y pinch-zoom}
+  .gross-bild img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 20px 60px -20px #000;background:#2a2926}
+  .gross-fuss{display:flex;align-items:center;gap:8px;justify-content:center;padding:10px 10px calc(14px + env(safe-area-inset-bottom))}
+  .gross-fuss .btn{padding:8px 14px;letter-spacing:.1em;flex:0 1 auto}
+  .rund{width:48px;height:48px;border-radius:50%;border:1px solid var(--soft);background:transparent;color:var(--paper);cursor:pointer;display:inline-grid;place-items:center;flex:none}
   .rund:hover{background:rgba(255,255,255,.12)}
   .rund svg{width:20px;height:20px}
+
+  .meldung{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));z-index:10;background:var(--paper);color:var(--ink);padding:10px 18px;border-radius:999px;font-size:15px;box-shadow:0 10px 30px -10px #000;max-width:calc(100vw - 32px);text-align:center}
+  body.waehlt .meldung{bottom:calc(130px + env(safe-area-inset-bottom))}
+  dialog .meldung{bottom:calc(90px + env(safe-area-inset-bottom))}
   footer{text-align:center;color:var(--soft);padding:20px 20px 50px;font-size:15px}
   footer a{color:var(--gold)}
+  .demo{text-align:center;font-size:14px;color:var(--ink);background:var(--gold);padding:6px 12px}
 </style>
 </head>
 <body>
+<div class="demo" id="demo" hidden>Demo: Beispielbilder, nur zum Ausprobieren</div>
 <header>
   <h1 class="script">Unsere Polterbilder</h1>
   <div class="unter">Alina + Gino · 15. Mai 2027</div>
@@ -65,31 +113,59 @@
       <g class="rolle"><circle cx="36" cy="36" r="30"/><circle cx="36" cy="36" r="9"/>
       <circle cx="36" cy="16" r="5"/><circle cx="36" cy="56" r="5"/><circle cx="16" cy="36" r="5"/><circle cx="56" cy="36" r="5"/></g>
     </svg>
-    <p><b>Die Bilder werden gerade entwickelt.</b></p>
-    <p>Sobald alle Filme aus der Einwegkamera da sind, findet ihr hier jedes Foto vom Abend. Schaut einfach in ein paar Tagen nochmal vorbei.</p>
+    <p><b>Hier könnt ihr nach der Party die Fotos ansehen.</b></p>
+    <p>Die Bilder aus der Einwegkamera werden gerade entwickelt. Sobald wir sie freigegeben haben, findet ihr hier jedes Foto vom Abend: eure eigenen, nach Namen sortiert oder alle der Reihe nach.</p>
   </section>
 
   <p class="entwickeln" id="fehler" hidden>Die Bilder lassen sich gerade nicht laden. Bitte versucht es später nochmal.</p>
 
   <section id="fotos" hidden>
-    <div class="leiste">
-      <a class="btn" id="ordner" target="_blank" rel="noopener">Alle herunterladen</a>
+    <div class="ansicht" role="group" aria-label="Ansicht">
+      <button type="button" data-ansicht="alle" aria-pressed="true">Alle</button>
+      <button type="button" data-ansicht="namen" aria-pressed="false">Nach Namen</button>
+      <button type="button" data-ansicht="meine" aria-pressed="false" id="knopf-meine" hidden>Meine <small id="zahl-meine"></small></button>
     </div>
-    <p class="anzahl" id="anzahl"></p>
-    <div class="raster" id="raster"></div>
+    <div class="leiste">
+      <span class="anzahl" id="anzahl"></span>
+      <button class="btn" type="button" id="waehlen">Auswählen</button>
+    </div>
+    <p class="tipp" id="tipp" hidden>Tipp fürs Handy: Über „Teilen“ und dann „Bilder sichern“ landen die Fotos direkt in eurer Fotos-App.</p>
+    <div id="inhalt"></div>
   </section>
 </main>
 
+<div class="auswahl" id="auswahl" hidden>
+  <div class="innen">
+    <div class="reihe">
+      <button class="klein-link" type="button" id="alle-waehlen">Alle auswählen</button>
+      <div class="zahl" id="auswahl-zahl"></div>
+      <button class="klein-link" type="button" id="auswahl-fertig">Fertig</button>
+    </div>
+    <div class="reihe knoepfe">
+    <button class="btn gold" type="button" id="auswahl-teilen" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg>Teilen</button>
+    <button class="btn" type="button" id="auswahl-laden" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Laden</button>
+    </div>
+  </div>
+</div>
+
 <dialog id="gross" aria-label="Foto in groß">
-  <img id="gross-bild" alt="">
-  <div class="gross-fuss">
-    <button class="rund" id="zurueck" type="button" aria-label="Vorheriges Foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <span class="wer" id="gross-wer"></span>
-    <button class="rund" id="weiter" type="button" aria-label="Nächstes Foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-    <a class="btn" id="laden" rel="noopener">Herunterladen</a>
+  <div class="gross-kopf">
+    <div class="wer" id="gross-wer"></div>
     <button class="rund" id="schliessen" type="button" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
+  <div class="gross-bild" id="gross-flaeche"><img id="gross-bild" alt=""></div>
+  <div class="gross-fuss">
+    <button class="rund" id="zurueck" type="button" aria-label="Vorheriges Foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="btn gold" id="gross-teilen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg>Teilen</button>
+    <button class="btn" id="gross-laden" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Laden</button>
+    <button class="rund" id="weiter" type="button" aria-label="Nächstes Foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <p class="meldung" id="gross-meldung" role="status" aria-live="polite" hidden></p>
 </dialog>
+
+<p class="meldung" id="meldung" role="status" aria-live="polite" hidden></p>
 
 <footer>Zurück zur <a href="./">Einladung</a></footer>
 
@@ -98,45 +174,243 @@
 (async function(){
   const C = window.POLTER_CONFIG;
   const $ = s => document.querySelector(s);
-  const bildUrl = (id, w) => "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w" + w;
-  const ladeUrl = id => "https://drive.google.com/uc?export=download&id=" + encodeURIComponent(id);
-  let fotos = [], pos = 0;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; };
+  const HAKEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const bildUrl = (f, w) => f.src || ("https://drive.google.com/thumbnail?id=" + encodeURIComponent(f.datei) + "&sz=w" + w);
+  const uhr = z => { const d = new Date(z); return isNaN(d) ? "" : d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" }) + " Uhr"; };
+  const kannTeilen = (() => { try{ return !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob(["x"], { type: "image/jpeg" })], "x.jpg", { type: "image/jpeg" })] })); }catch(e){ return false; } })();
 
-  let j;
+  // ---------- Laden ----------
+  const DEMO = !C.SCRIPT_URL;
+  let fotos = [];
   try{
-    if(!C.SCRIPT_URL) j = { ok:true, frei:false, fotos:[] };
-    else j = await (await fetch(C.SCRIPT_URL + "?galerie=1&t=" + Date.now())).json();
+    let j;
+    if(DEMO) j = await demoDaten();
+    else{
+      const ein = JSON.parse(localStorage.getItem("polterabend-eintrag") || "null"), film = localStorage.getItem("polterabend-kamera");
+      const q = (ein && ein.name ? "&id=" + encodeURIComponent(ein.id) : "") + (film ? "&film=" + encodeURIComponent(film) : "");
+      j = await (await fetch(C.SCRIPT_URL + "?galerie=1" + q + "&t=" + Date.now())).json();
+    }
+    if(!j.ok) throw new Error(j.error);
+    if(!j.frei || !j.fotos.length){ $("#entwickeln").hidden = false; return; }
+    fotos = j.fotos;
   }catch(e){ $("#fehler").hidden = false; return; }
-  if(!j.ok){ $("#fehler").hidden = false; return; }
-  if(!j.frei || !j.fotos.length){ $("#entwickeln").hidden = false; return; }
 
-  fotos = j.fotos;
+  // Reihenfolge der Aufnahme, die Nummer landet auch im Dateinamen
+  fotos.sort((a, b) => String(a.zeit).localeCompare(String(b.zeit)));
+  fotos.forEach((f, i) => { f.nr = i + 1; f.datei = String(f.datei); });
+  const dateiName = f => "Polterabend-" + String(f.nr).padStart(3, "0") + "-" + f.name.replace(/[^\wäöüÄÖÜß]+/g, "_").replace(/^_|_$/g, "") + ".jpg";
+
+  $("#demo").hidden = !DEMO;
   $("#fotos").hidden = false;
-  if(j.ordner && /^https:\/\//.test(j.ordner)) $("#ordner").href = j.ordner; else $("#ordner").hidden = true;
-  $("#anzahl").textContent = fotos.length + (fotos.length === 1 ? " Foto" : " Fotos") + " von " + new Set(fotos.map(f => f.name)).size + " Kameras";
+  $("#tipp").hidden = !kannTeilen;
+  const meine = fotos.filter(f => f.eigen);
+  if(meine.length){ $("#knopf-meine").hidden = false; $("#zahl-meine").textContent = meine.length; }
 
-  const raster = $("#raster");
-  fotos.forEach((f, i) => {
-    const b = document.createElement("button"); b.type = "button"; b.className = "bild";
-    const img = document.createElement("img"); img.loading = i < 12 ? "eager" : "lazy"; img.src = bildUrl(f.datei, 600); img.alt = "Foto von " + f.name;
-    const s = document.createElement("span"); s.textContent = f.name;
-    b.append(img, s); b.addEventListener("click", () => zeigen(i));
-    raster.appendChild(b);
-  });
+  // ---------- Ansicht ----------
+  let ansicht = "alle", sichtbar = [], waehlt = false;
+  const gewaehlt = new Set();
+  const kacheln = new Map();
 
-  const dlg = $("#gross");
+  function kachel(f){
+    const b = el("button", "bild"); b.type = "button";
+    const img = el("img"); img.loading = "lazy"; img.decoding = "async"; img.src = bildUrl(f, 500); img.alt = "Foto von " + f.name + ", " + uhr(f.zeit);
+    const u = el("div", "unterschrift"); u.append(el("span", null, f.name), el("span", null, uhr(f.zeit)));
+    const h = el("span", "haken"); h.innerHTML = HAKEN;
+    b.append(img, u, h);
+    b.addEventListener("click", () => waehlt ? umschalten(f) : zeigen(sichtbar.indexOf(f)));
+    kacheln.set(f.datei, b);
+    return b;
+  }
+
+  function aufbauen(){
+    const box = $("#inhalt"); box.textContent = ""; kacheln.clear();
+    const liste = ansicht === "meine" ? meine : fotos;
+    if(ansicht === "namen"){
+      const gruppen = new Map();
+      liste.forEach(f => { if(!gruppen.has(f.name)) gruppen.set(f.name, []); gruppen.get(f.name).push(f); });
+      const namen = [...gruppen.keys()].sort((a, b) => a.localeCompare(b, "de"));
+      sichtbar = [];
+      namen.forEach(n => {
+        const g = el("section", "gruppe"), h = el("h2"), r = el("div", "raster"), fs = gruppen.get(n);
+        const links = el("span"); links.append(n + " ", el("small", null, fs.length + (fs.length === 1 ? " Foto" : " Fotos")));
+        h.appendChild(links);
+        if(waehlt){ const k = el("button", null, "alle wählen"); k.type = "button"; k.addEventListener("click", () => { fs.forEach(f => gewaehlt.add(f.datei)); fs.forEach(vorladen); markieren(); }); h.appendChild(k); }
+        fs.forEach(f => { r.appendChild(kachel(f)); sichtbar.push(f); });
+        g.append(h, r); box.appendChild(g);
+      });
+      $("#anzahl").textContent = liste.length + " Fotos von " + namen.length + (namen.length === 1 ? " Person" : " Personen");
+    } else {
+      sichtbar = liste.slice();
+      const r = el("div", "raster"); sichtbar.forEach(f => r.appendChild(kachel(f))); box.appendChild(r);
+      $("#anzahl").textContent = ansicht === "meine"
+        ? (liste.length === 1 ? "Euer Foto" : "Eure " + liste.length + " Fotos") + ", nach Aufnahmezeit"
+        : liste.length + (liste.length === 1 ? " Foto" : " Fotos") + ", nach Aufnahmezeit";
+    }
+    if(!liste.length) box.appendChild(el("p", "leer", "Hier sind noch keine Fotos."));
+    markieren();
+  }
+
+  document.querySelectorAll(".ansicht button").forEach(b => b.addEventListener("click", () => {
+    ansicht = b.dataset.ansicht;
+    document.querySelectorAll(".ansicht button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    aufbauen();
+  }));
+
+  // ---------- Auswahl ----------
+  function markieren(){
+    kacheln.forEach((b, d) => { if(waehlt) b.setAttribute("aria-pressed", gewaehlt.has(d)); else b.removeAttribute("aria-pressed"); });
+    const n = gewaehlt.size;
+    $("#auswahl-zahl").innerHTML = ""; $("#auswahl-zahl").append(n ? el("b", null, n + (n === 1 ? " Foto" : " Fotos")) : "Tippt die Fotos an", n ? " ausgewählt" : "");
+    $("#auswahl-teilen").disabled = $("#auswahl-laden").disabled = !n;
+  }
+  function umschalten(f){ gewaehlt.has(f.datei) ? gewaehlt.delete(f.datei) : (gewaehlt.add(f.datei), vorladen(f)); markieren(); }
+  function auswahlModus(an){
+    waehlt = an; document.body.classList.toggle("waehlt", an); $("#auswahl").hidden = !an;
+    $("#waehlen").textContent = an ? "Abbrechen" : "Auswählen";
+    if(!an) gewaehlt.clear();
+    melden($("#meldung"), "");
+    aufbauen();
+  }
+  $("#waehlen").addEventListener("click", () => auswahlModus(!waehlt));
+  $("#auswahl-fertig").addEventListener("click", () => auswahlModus(false));
+  $("#alle-waehlen").addEventListener("click", () => { sichtbar.forEach(f => { gewaehlt.add(f.datei); vorladen(f); }); markieren(); });
+  const auswahl = () => fotos.filter(f => gewaehlt.has(f.datei));
+  $("#auswahl-teilen").addEventListener("click", () => teilen(auswahl(), $("#meldung")));
+  $("#auswahl-laden").addEventListener("click", () => herunterladen(auswahl(), $("#meldung")));
+
+  // ---------- Bilder als Datei holen (für Laden und Teilen) ----------
+  const cache = new Map(), fertig = new Set();
+  function blobHolen(f){
+    if(!cache.has(f.datei)){
+      const p = (async () => {
+        if(f.blob) return f.blob;
+        const j = await (await fetch(C.SCRIPT_URL + "?bild=" + encodeURIComponent(f.datei))).json();
+        if(!j.ok) throw new Error(j.error || "Fehler");
+        const bin = atob(j.daten), u = new Uint8Array(bin.length);
+        for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        return new Blob([u], { type: j.typ || "image/jpeg" });
+      })();
+      p.then(() => fertig.add(f.datei), () => cache.delete(f.datei));
+      cache.set(f.datei, p);
+    }
+    return cache.get(f.datei);
+  }
+  const vorladen = f => { blobHolen(f).catch(() => {}); };
+
+  let meldTimer;
+  function melden(box, text, dauer){
+    clearTimeout(meldTimer); box.textContent = text; box.hidden = !text;
+    if(text && dauer) meldTimer = setTimeout(() => { box.hidden = true; }, dauer);
+  }
+
+  async function holenAlle(liste, box){
+    if(liste.every(f => fertig.has(f.datei))) return Promise.all(liste.map(blobHolen));
+    melden(box, liste.length === 1 ? "Foto wird geholt ..." : "Fotos werden geholt ...");
+    return Promise.all(liste.map(blobHolen));
+  }
+
+  async function teilen(liste, box){
+    if(!liste.length) return;
+    if(!kannTeilen){ melden(box, "Teilen geht in diesem Browser nicht. Die Fotos werden stattdessen heruntergeladen.", 3500); return herunterladen(liste, box); }
+    const warSofort = liste.every(f => fertig.has(f.datei));
+    let blobs;
+    try{ blobs = await holenAlle(liste, box); }catch(e){ return melden(box, "Das hat nicht geklappt. Bitte nochmal versuchen.", 4000); }
+    const files = blobs.map((b, i) => new File([b], dateiName(liste[i]), { type: b.type || "image/jpeg" }));
+    // Nach dem Laden ist der Fingertipp evtl. "verbraucht" (Safari): dann einmal nochmal tippen lassen
+    if(!warSofort && navigator.userActivation && !navigator.userActivation.isActive) return melden(box, "Fertig. Bitte nochmal auf „Teilen“ tippen.");
+    try{
+      melden(box, "");
+      await navigator.share({ files });
+    }catch(e){
+      if(e.name === "NotAllowedError") melden(box, "Fertig. Bitte nochmal auf „Teilen“ tippen.");
+      else if(e.name !== "AbortError") melden(box, "Teilen hat nicht geklappt.", 4000);
+    }
+  }
+
+  function speichern(blob, name){
+    const a = el("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+  async function herunterladen(liste, box){
+    if(!liste.length) return;
+    let blobs;
+    try{ blobs = await holenAlle(liste, box); }catch(e){ return melden(box, "Das hat nicht geklappt. Bitte nochmal versuchen.", 4000); }
+    if(liste.length === 1){ speichern(blobs[0], dateiName(liste[0])); return melden(box, "Foto gespeichert.", 2500); }
+    melden(box, "ZIP-Datei wird gepackt ...");
+    const z = await zip(liste.map((f, i) => ({ name: dateiName(f), blob: blobs[i] })));
+    speichern(z, "Polterabend-Fotos.zip");
+    melden(box, liste.length + " Fotos als ZIP-Datei gespeichert.", 3500);
+  }
+
+  // Einfache ZIP-Datei ohne Kompression (JPEGs werden ohnehin nicht kleiner)
+  const CRC = (() => { const t = new Uint32Array(256); for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = u => { let c = ~0; for(let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (~c) >>> 0; };
+  async function zip(dateien){
+    const teile = [], zentral = []; let pos = 0;
+    for(const d of dateien){
+      const daten = new Uint8Array(await d.blob.arrayBuffer()), name = new TextEncoder().encode(d.name), crc = crc32(daten);
+      const k = new DataView(new ArrayBuffer(30));
+      k.setUint32(0, 0x04034b50, true); k.setUint16(4, 20, true); k.setUint16(6, 0x0800, true); k.setUint16(12, 0x21, true);
+      k.setUint32(14, crc, true); k.setUint32(18, daten.length, true); k.setUint32(22, daten.length, true); k.setUint16(26, name.length, true);
+      teile.push(k, name, daten);
+      const z = new DataView(new ArrayBuffer(46));
+      z.setUint32(0, 0x02014b50, true); z.setUint16(4, 20, true); z.setUint16(6, 20, true); z.setUint16(8, 0x0800, true); z.setUint16(14, 0x21, true);
+      z.setUint32(16, crc, true); z.setUint32(20, daten.length, true); z.setUint32(24, daten.length, true); z.setUint16(28, name.length, true); z.setUint32(42, pos, true);
+      zentral.push(z, name);
+      pos += 30 + name.length + daten.length;
+    }
+    const groesse = zentral.reduce((s, x) => s + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, dateien.length, true); e.setUint16(10, dateien.length, true); e.setUint32(12, groesse, true); e.setUint32(16, pos, true);
+    return new Blob([...teile, ...zentral, e], { type: "application/zip" });
+  }
+
+  // ---------- Großansicht ----------
+  const dlg = $("#gross"); let pos = 0;
   function zeigen(i){
-    pos = (i + fotos.length) % fotos.length; const f = fotos[pos];
-    $("#gross-bild").src = bildUrl(f.datei, 1600); $("#gross-bild").alt = "Foto von " + f.name;
-    $("#gross-wer").textContent = f.name + " · " + (pos + 1) + " von " + fotos.length;
-    $("#laden").href = ladeUrl(f.datei);
+    if(!sichtbar.length) return;
+    pos = (i + sichtbar.length) % sichtbar.length; const f = sichtbar[pos];
+    $("#gross-bild").src = bildUrl(f, 1600); $("#gross-bild").alt = "Foto von " + f.name + ", " + uhr(f.zeit);
+    const w = $("#gross-wer"); w.textContent = ""; w.append(el("b", null, f.name), uhr(f.zeit) + " · " + (pos + 1) + " von " + sichtbar.length);
+    melden($("#gross-meldung"), "");
+    vorladen(f);
     if(!dlg.open) dlg.showModal();
   }
   $("#zurueck").addEventListener("click", () => zeigen(pos - 1));
   $("#weiter").addEventListener("click", () => zeigen(pos + 1));
   $("#schliessen").addEventListener("click", () => dlg.close());
-  dlg.addEventListener("click", e => { if(e.target === dlg) dlg.close(); });
+  $("#gross-teilen").addEventListener("click", () => teilen([sichtbar[pos]], $("#gross-meldung")));
+  $("#gross-laden").addEventListener("click", () => herunterladen([sichtbar[pos]], $("#gross-meldung")));
   document.addEventListener("keydown", e => { if(!dlg.open) return; if(e.key === "ArrowLeft") zeigen(pos - 1); if(e.key === "ArrowRight") zeigen(pos + 1); });
+  // Wischen zum Blättern
+  let startX = null;
+  $("#gross-flaeche").addEventListener("touchstart", e => { startX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  $("#gross-flaeche").addEventListener("touchend", e => {
+    if(startX == null) return; const dx = e.changedTouches[0].clientX - startX; startX = null;
+    if(Math.abs(dx) > 50) zeigen(pos + (dx < 0 ? 1 : -1));
+  });
+  $("#gross-flaeche").addEventListener("click", e => { if(e.target.id === "gross-flaeche") dlg.close(); });
+
+  aufbauen();
+
+  // ---------- Demo (ohne SCRIPT_URL): Beispielbilder zum Ausprobieren ----------
+  async function demoDaten(){
+    const leute = [["Oma Gisela", false], ["Lisa Müller", true], ["Tom Müller", true], ["Kevin Schulte", false], ["Sarah", false]];
+    const farben = ["#c98b5a", "#6f8f9c", "#a3a05c", "#9c6f86", "#5c7fa3", "#b7a07a"];
+    const liste = []; let n = 0;
+    for(const [name, eigen] of leute){
+      for(let k = 0; k < 3 + (n % 3); k++, n++){
+        const c = el("canvas"); c.width = 600; c.height = 800; const g = c.getContext("2d");
+        g.fillStyle = farben[n % farben.length]; g.fillRect(0, 0, 600, 800);
+        g.fillStyle = "rgba(255,255,255,.85)"; g.font = "48px sans-serif"; g.textAlign = "center"; g.fillText(name, 300, 380); g.fillText("#" + (k + 1), 300, 450);
+        const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .85));
+        const zeit = new Date(Date.UTC(2027, 4, 15, 16, 0) + ((n * 37) % 420) * 60000).toISOString();
+        liste.push({ datei: "demo" + n, name, zeit, eigen, blob, src: URL.createObjectURL(blob) });
+      }
+    }
+    return { ok: true, frei: !/leer/.test(location.search), fotos: liste };
+  }
 })();
 </script>
 </body>
