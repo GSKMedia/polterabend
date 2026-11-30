@@ -638,20 +638,26 @@
     });
   }
 
-  // Gelesen/ungelesen merkt sich dieses Gerät. Ändert ein Gast seine Nachricht, ist sie wieder ungelesen.
-  const GELESEN_KEY = "polterabend-gelesen";
-  let gelesen = JSON.parse(localStorage.getItem(GELESEN_KEY) || "{}"), nachrichtSicht = "alle";
-  const nKennung = e => String(e.nachricht).length + ":" + String(e.nachricht).slice(0, 40);
-  const istGelesen = e => gelesen[e.id] === nKennung(e);
+  // Gelesen/ungelesen liegt im Backend (je Rolle, für alle Geräte gleich). Ändert ein Gast seine Nachricht, ist sie wieder ungelesen.
+  let nachrichtSicht = "alle";
+  const nKennung = e => { let h = 5381; for(const c of String(e.nachricht)) h = (h * 33 + c.codePointAt(0)) >>> 0; return h.toString(36); };
+  const gelesenStand = () => stand.gelesen || (stand.gelesen = {});
+  const istGelesen = e => gelesenStand()[e.id] === nKennung(e);
   const ungelesen = () => stand.eintraege.filter(e => e.nachricht && !istGelesen(e)).length;
-  function gelesenSetzen(e, an){
-    if(an) gelesen[e.id] = nKennung(e); else delete gelesen[e.id];
-    localStorage.setItem(GELESEN_KEY, JSON.stringify(gelesen)); zeichnen();
+  async function gelesenSetzen(liste, an){
+    const setzen = {};
+    liste.forEach(e => { setzen[e.id] = an ? nKennung(e) : ""; if(an) gelesenStand()[e.id] = setzen[e.id]; else delete gelesenStand()[e.id]; });
+    zeichnen();
+    try{
+      const j = await api("gelesen", { setzen });
+      if(!j.ok) throw new Error(j.error);
+      stand.gelesen = j.gelesen || stand.gelesen;
+    }catch(e){ toast("Speichern hat nicht geklappt. Bitte nochmal versuchen."); }
   }
   function zNachrichten(f){
     const alle = stand.eintraege.filter(e => e.nachricht), neu = alle.filter(e => !istGelesen(e));
     const extra = [];
-    if(neu.length){ const b = el("button","btn leise","Alle als gelesen"); b.type = "button"; b.addEventListener("click", () => { neu.forEach(e => gelesen[e.id] = nKennung(e)); gelesenSetzen({}, false); }); extra.push(b); }
+    if(neu.length){ const b = el("button","btn leise","Alle als gelesen"); b.type = "button"; b.addEventListener("click", () => gelesenSetzen(neu, true)); extra.push(b); }
     kopf(f, "Nachrichten", extra);
     const sicht = el("div","sicht"); sicht.setAttribute("role","group"); sicht.setAttribute("aria-label","Nachrichten filtern");
     [["alle","Alle", alle.length], ["neu","Ungelesen", neu.length], ["gelesen","Gelesen", alle.length - neu.length]].forEach(([id, label, n]) => {
@@ -669,7 +675,7 @@
       n.appendChild(hervor(e.name));
       w.append(n, el("div","klein", (e.status === "zusage" ? "Zusage" : "Absage") + " · " + zeitpunkt(e.zeit)));
       const b = el("button","gelesen-btn", g ? "Als ungelesen markieren" : "Als gelesen markieren"); b.type = "button";
-      b.addEventListener("click", () => gelesenSetzen(e, !g));
+      b.addEventListener("click", () => gelesenSetzen([e], !g));
       const t = el("div"); t.append(el("p", null, e.nachricht), b);
       r.append(w, t); f.appendChild(r);
     });
@@ -850,8 +856,9 @@
     if(was === "fotoLoeschen") demo.fotos = demo.fotos.filter(f => f.datei !== x.datei);
     if(was === "galerie") demo.galerie = !!x.an;
     if(was === "einkauf") demo.einkauf = { personen: x.personen, haben: Object.assign({}, x.haben) };
+    if(was === "gelesen"){ demo.gelesen = demo.gelesen || {}; Object.keys(x.setzen).forEach(id => { if(x.setzen[id]) demo.gelesen[id] = x.setzen[id]; else delete demo.gelesen[id]; }); }
     if(was === "fotoSichtbar") demo.fotos.forEach(f => { if(f.datei === x.datei) f.versteckt = !!x.aus; });
-    return Promise.resolve({ ok:true, rolle:"Brautpaar", galerie: demo.galerie, ohneFoto: demo.ohneFoto, ordner:"", eintraege: JSON.parse(JSON.stringify(demo.eintraege)), fotos: demo.fotos, einkauf: JSON.parse(JSON.stringify(demo.einkauf || { haben: { bier: 1, korn: 2 } })) });
+    return Promise.resolve({ ok:true, rolle:"Brautpaar", galerie: demo.galerie, ohneFoto: demo.ohneFoto, ordner:"", eintraege: JSON.parse(JSON.stringify(demo.eintraege)), fotos: demo.fotos, einkauf: JSON.parse(JSON.stringify(demo.einkauf || { haben: { bier: 1, korn: 2 } })), gelesen: Object.assign({}, demo.gelesen) });
   }
 
   // ---------- Start ----------
