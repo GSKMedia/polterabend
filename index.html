@@ -48,6 +48,11 @@
   .eckdaten{font-size:clamp(15px,4vw,18px);letter-spacing:.14em;text-transform:uppercase;line-height:1.9}
   .eckdaten strong{font-weight:600}
   .hero-aktion{margin-top:24px}
+  .infos-link{display:flex;width:max-content;align-items:center;gap:6px;margin:10px auto 0;min-height:44px;padding:0 12px;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);text-decoration:none;transition:color .2s}
+  .infos-link:hover{color:var(--ink)}
+  .infos-link svg{width:16px;height:16px;transition:transform .2s}
+  .infos-link:hover svg{transform:translateY(2px)}
+  #infos{scroll-margin-top:12px}
   .fotos-teil p{max-width:30em;margin:0 auto}
   .fotos-teil .btn{margin-top:20px}
   /* Nach dem Abend: Fotos als dunkle Karte ganz oben */
@@ -369,6 +374,7 @@
         <strong data-cfg="uhrzeit">ab 18:00 Uhr</strong>
       </div>
       <a class="btn dunkel hero-aktion" id="hero-aktion" href="#anmeldung">Jetzt zu- oder absagen</a>
+      <a class="infos-link" href="#infos">Alle Infos zum Abend<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
     </div>
   </div>
 </header>
@@ -429,7 +435,7 @@
     <div class="kt-privat" id="b-privat"></div>
   </section>
 
-  <section class="teil text">
+  <section class="teil text" id="infos">
     <h2 class="script">Ihr seid herzlich eingeladen</h2>
     <p>Wir haben standesamtlich Ja gesagt und jetzt wird gepoltert!</p>
     <p>Feiert mit uns einen ausgelassenen Abend mit Scherben, Essen, kühlen Getränken und all unseren Lieblingsmenschen.</p>
