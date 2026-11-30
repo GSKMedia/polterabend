@@ -37,6 +37,13 @@
   .ansicht button{min-height:42px;padding:8px 18px;border:0;border-radius:999px;background:transparent;color:var(--soft);font:inherit;font-size:14px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
   .ansicht button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
   .ansicht button small{font-size:12px;opacity:.7;letter-spacing:0;margin-left:4px}
+  .suche{position:relative;max-width:420px;margin:0 auto 14px}
+  .suche svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--soft);pointer-events:none}
+  .suche input{width:100%;min-height:46px;padding:10px 44px;border:1px solid var(--linie);border-radius:999px;background:#2a2926;color:var(--paper);font:inherit;font-size:16px}
+  .suche input::placeholder{color:#8a8377}
+  .suche input:focus{outline:none;border-color:var(--gold)}
+  .suche input::-webkit-search-cancel-button{display:none}
+  .suche .leeren{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--soft);font-size:22px;line-height:1;cursor:pointer}
   .leiste{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
   .anzahl{color:var(--soft);font-size:15px}
   .tipp{text-align:center;color:var(--soft);font-size:14px;margin:0 auto 18px;max-width:34em}
@@ -124,6 +131,11 @@
       <button type="button" data-ansicht="alle" aria-pressed="true">Alle</button>
       <button type="button" data-ansicht="namen" aria-pressed="false">Nach Namen</button>
       <button type="button" data-ansicht="meine" aria-pressed="false" id="knopf-meine" hidden>Meine <small id="zahl-meine"></small></button>
+    </div>
+    <div class="suche" role="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input type="search" id="suche" placeholder="Nach Namen suchen" aria-label="Nach Namen suchen" autocomplete="off" enterkeyhint="search">
+      <button class="leeren" type="button" id="suche-leeren" aria-label="Suche leeren" hidden>&times;</button>
     </div>
     <div class="leiste">
       <span class="anzahl" id="anzahl"></span>
@@ -225,7 +237,8 @@
 
   function aufbauen(){
     const box = $("#inhalt"); box.textContent = ""; kacheln.clear();
-    const liste = ansicht === "meine" ? meine : fotos;
+    const such = $("#suche").value.trim().toLocaleLowerCase("de");
+    const liste = (ansicht === "meine" ? meine : fotos).filter(f => !such || f.name.toLocaleLowerCase("de").includes(such));
     if(ansicht === "namen"){
       const gruppen = new Map();
       liste.forEach(f => { if(!gruppen.has(f.name)) gruppen.set(f.name, []); gruppen.get(f.name).push(f); });
@@ -247,7 +260,8 @@
         ? (liste.length === 1 ? "Euer Foto" : "Eure " + liste.length + " Fotos") + ", nach Aufnahmezeit"
         : liste.length + (liste.length === 1 ? " Foto" : " Fotos") + ", nach Aufnahmezeit";
     }
-    if(!liste.length) box.appendChild(el("p", "leer", "Hier sind noch keine Fotos."));
+    if(such) $("#anzahl").textContent = liste.length ? liste.length + " Treffer" + " für „" + $("#suche").value.trim() + "“" : "";
+    if(!liste.length) box.appendChild(el("p", "leer", such ? "Zu „" + $("#suche").value.trim() + "“ gibt es keine Fotos. Probiert es mit dem Vornamen." : "Hier sind noch keine Fotos."));
     markieren();
   }
 
@@ -256,6 +270,10 @@
     document.querySelectorAll(".ansicht button").forEach(x => x.setAttribute("aria-pressed", x === b));
     aufbauen();
   }));
+
+  $("#suche").addEventListener("input", () => { $("#suche-leeren").hidden = !$("#suche").value; aufbauen(); });
+  $("#suche").addEventListener("keydown", e => { if(e.key === "Enter") $("#suche").blur(); });
+  $("#suche-leeren").addEventListener("click", () => { $("#suche").value = ""; $("#suche-leeren").hidden = true; aufbauen(); $("#suche").focus(); });
 
   // ---------- Auswahl ----------
   function markieren(){
