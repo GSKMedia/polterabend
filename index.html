@@ -183,6 +183,12 @@
   .kamera-teaser .kt-text b{color:#f5f2ec;font-weight:400}
   @keyframes kt-rein{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){.kamera-teaser{animation:none}}
+  .kt-privat{margin-top:20px;padding-top:16px;border-top:1px solid #3d3a35;text-align:left}
+  .kt-privat .kp-titel{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#d2b77a;text-align:center;margin-bottom:8px}
+  .kt-privat label{display:flex;align-items:center;gap:12px;padding:9px 0;cursor:pointer;color:#f5f2ec;font-size:16px;line-height:1.35}
+  .kt-privat input{flex:none;width:22px;height:22px;accent-color:#d2b77a}
+  .kt-privat .kp-text{font-size:14px;color:#bdb5a6;margin-top:6px;line-height:1.5}
+  .kt-privat .kp-status{font-size:14px;color:#d2b77a;min-height:1.4em;margin-top:4px}
   .film{display:flex;justify-content:center;gap:8px;margin:18px 0 6px}
   .film span{width:26px;height:34px;border:1.5px solid #d2b77a;border-radius:3px}
   .film span.voll{background:#d2b77a;opacity:.35}
@@ -400,6 +406,7 @@
         <div class="film" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
         <p class="kt-text" id="b-kamera-text"></p>
         <div class="teilen" id="b-teilen" hidden></div>
+        <div class="kt-privat" id="b-privat"></div>
       </div>
       <button class="btn" type="button" id="aendern">Eintrag ändern</button>
       <p class="klein">Ändern geht nur auf diesem Handy. Von einem anderen Gerät aus schreibt uns einfach kurz.</p>
@@ -651,10 +658,49 @@
           el("b", null, K.fotos + " Bilder"), mehrere ? " auf ihrem eigenen Film." : " auf eurem Film.", " Entwickelt wird erst nach der Feier, dann bekommt ihr alle Fotos zu sehen.");
       }
     }
+    if(film) privatZeigen();
     $("#b-teilen").hidden = true;
     if(film && eigen.personen > 1) filmeHolen(eigen.id).then(j => teilenZeigen($("#b-teilen"), j && j.besitzer ? j.filme.slice(1) : [])).catch(() => {});
     $("#formular").hidden = true; $("#bestaetigung").hidden = false;
     if(fokus){ $("#bestaetigung").focus({preventScroll:true}); $("#anmeldung").scrollIntoView({block:"start"}); }
+  }
+
+  // Wunsch: auf keinen Fotos in der Galerie zu sehen sein. Wir sortieren die Bilder vor der Freigabe danach aus.
+  function personenNamen(){
+    const namen = String(eigen.name || "").split(TRENNER).map(t => t.trim()).filter(Boolean);
+    return Array.from({ length: Math.max(1, eigen.personen || 1, namen.length) }, (_, n) => namen[n] || ("Begleitung " + (n - namen.length + 1) + " von " + (namen[0] || eigen.name)));
+  }
+  function privatZeigen(){
+    const box = $("#b-privat"), namen = personenNamen(), an = new Set(eigen.ohneFoto || []), einzeln = namen.length === 1;
+    box.textContent = "";
+    box.appendChild(el("p", "kp-titel", einzeln ? "Lieber nicht in der Galerie?" : "Wer möchte nicht in der Galerie sein?"));
+    namen.forEach((n, i) => {
+      const l = el("label"), c = el("input"); c.type = "checkbox"; c.checked = an.has(i); c.dataset.n = i;
+      c.addEventListener("change", privatSpeichern);
+      l.append(c, el("span", null, einzeln ? "Ich möchte auf keinen Fotos in der Galerie zu sehen sein" : n));
+      box.appendChild(l);
+    });
+    box.appendChild(el("p", "kp-text", "Wir schauen alle Bilder vor der Freigabe durch und nehmen die Fotos heraus, auf denen " + (einzeln ? "du" : "die Angekreuzten") + " zu sehen " + (einzeln ? "bist." : "sind.")));
+    const st = el("p", "kp-status"); st.id = "b-privat-status"; st.setAttribute("role", "status"); box.appendChild(st);
+  }
+  async function privatSpeichern(){
+    const boxen = [...document.querySelectorAll("#b-privat input")], liste = boxen.filter(c => c.checked).map(c => +c.dataset.n), st = $("#b-privat-status");
+    boxen.forEach(c => c.disabled = true); st.textContent = "Wird gespeichert ...";
+    try{
+      if(DEMO){
+        const rows = demoAlle(), r = rows.find(x => x.id === eigen.id);
+        if(r){ r.ohneFoto = liste; localStorage.setItem("polterabend-demo", JSON.stringify(rows)); }
+      } else {
+        const j = await (await fetch(C.SCRIPT_URL, { method:"POST", body: JSON.stringify({ aktion:"ohneFoto", id: eigen.id, personen: liste }) })).json();
+        if(!j.ok) throw new Error(j.error);
+      }
+      eigen.ohneFoto = liste; localStorage.setItem(KEY, JSON.stringify(eigen));
+      st.textContent = liste.length ? "Gespeichert. Wir achten darauf." : "Gespeichert.";
+    }catch(e){
+      const an = new Set(eigen.ohneFoto || []); boxen.forEach(c => c.checked = an.has(+c.dataset.n));
+      st.textContent = "Das hat nicht geklappt. Bitte nochmal versuchen.";
+    }
+    boxen.forEach(c => c.disabled = false);
   }
 
   $("#aendern").addEventListener("click", () => {
@@ -706,8 +752,8 @@
       $("#geloescht").textContent ="Euer Eintrag wurde vom Brautpaar gelöscht. Falls das nicht abgesprochen war, tragt euch einfach neu ein oder schreibt uns kurz.";
       return;
     }
-    const neu = { name: s.name, status: s.status, personen: s.personen, essen: s.essen || [], zapfen: s.zapfen || {}, einspringen: !!s.einspringen, nachricht: s.nachricht || "", erst: s.erst || eigen.erst };
-    if(JSON.stringify(neu) === JSON.stringify({ name: eigen.name, status: eigen.status, personen: eigen.personen, essen: eigen.essen, zapfen: eigen.zapfen, einspringen: !!eigen.einspringen, nachricht: eigen.nachricht || "", erst: eigen.erst })) return;
+    const neu = { name: s.name, status: s.status, personen: s.personen, essen: s.essen || [], zapfen: s.zapfen || {}, einspringen: !!s.einspringen, nachricht: s.nachricht || "", erst: s.erst || eigen.erst, ohneFoto: s.ohneFoto || [] };
+    if(JSON.stringify(neu) === JSON.stringify({ name: eigen.name, status: eigen.status, personen: eigen.personen, essen: eigen.essen, zapfen: eigen.zapfen, einspringen: !!eigen.einspringen, nachricht: eigen.nachricht || "", erst: eigen.erst, ohneFoto: eigen.ohneFoto || [] })) return;
     eigen = Object.assign(eigen, neu);
     localStorage.setItem(KEY, JSON.stringify(eigen));
     formularFuellen();
@@ -720,7 +766,7 @@
       const i = rows.findIndex(r => r.id === payload.id);
       if(i < 0 && rows.some(r => r.name.toLowerCase() === payload.name.toLowerCase())) return { ok:false, error:"Dieser Name ist schon eingetragen. Bitte ergänzt z. B. den Nachnamen." };
       const erst = i >= 0 && rows[i].erst ? rows[i].erst : new Date().toISOString();
-      const row = Object.assign({}, payload, { erst });
+      const row = Object.assign({}, payload, { erst, ohneFoto: i >= 0 ? rows[i].ohneFoto : undefined });
       if(i >= 0) rows[i] = row; else rows.push(row);
       localStorage.setItem("polterabend-demo", JSON.stringify(rows));
       return { ok:true, data: demoAuswerten(rows), erst };
@@ -813,7 +859,7 @@
     try{
       const r = await senden(payload);
       if(!r.ok) throw new Error(r.error || "Unbekannter Fehler");
-      eigen = Object.assign(payload, { erst: r.erst || eigen.erst });
+      eigen = Object.assign(payload, { erst: r.erst || eigen.erst, ohneFoto: eigen.ohneFoto || [] });
       localStorage.setItem(KEY, JSON.stringify(eigen));
       $("#geloescht").textContent = "";
       daten = r.data; zeigen();

@@ -112,6 +112,10 @@
   .nachricht p{max-width:70ch}
 
   /* Fotos */
+  .ohne-foto{padding:14px 18px;border:1px solid #d9b98a;background:#fbf4e8;border-radius:6px;margin:-6px 0 18px}
+  .ohne-foto b{font-weight:400}
+  .ohne-foto .namen{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}
+  .ohne-foto .namen span{padding:3px 12px;border-radius:999px;background:#fff;border:1px solid #d9b98a;font-size:15px}
   .galerie-schalter{display:flex;align-items:center;gap:12px;padding:14px 18px;border:1px solid var(--line2);border-radius:6px;margin:6px 0 18px}
   .galerie-schalter .text{flex:1}
   .galerie-schalter b{font-weight:400}
@@ -294,7 +298,7 @@
   const icoBtn = (art, label, fn) => { const b = el("button", "ico" + (art === "weg" ? " weg" : "")); b.type = "button"; b.innerHTML = ICON[art]; b.setAttribute("aria-label", label); b.title = label; b.addEventListener("click", fn); return b; };
 
   let zugang = JSON.parse(localStorage.getItem(ADMIN_KEY) || "null");
-  let stand = { eintraege: [], fotos: [], galerie: false, ordner: "", rolle: "" };
+  let stand = { eintraege: [], fotos: [], galerie: false, ordner: "", rolle: "", ohneFoto: [] };
   let reiter = "zusagen", suche = "";
 
   // ---------- Zugang ----------
@@ -417,6 +421,8 @@
       const essen = el("td"); (e.essen || []).forEach(g => essen.appendChild(el("div", null, g.text ? g.kat + ": " + g.text : g.kat))); if(!(e.essen || []).length) essen.appendChild(el("span","klein","nichts"));
       const zapf = el("td"); C.zapfen.filter(s => (e.zapfen || {})[s.id]).forEach(s => zapf.appendChild(el("div", null, s.label + " · " + e.zapfen[s.id]))); if(!zapf.children.length) zapf.appendChild(el("span","klein","keine"));
       if(e.einspringen) zapf.appendChild(el("div","marke ja","springt ein"));
+      const keinFoto = (stand.ohneFoto || []).filter(x => x.id === e.id).map(x => x.name);
+      if(keinFoto.length) name.appendChild(el("div","marke nein", "nicht in Galerie: " + keinFoto.join(", ")));
       const an = el("td","num"); an.append(datum(e.erst));
       const ok = e.erst && new Date(e.erst) <= FRIST; an.appendChild(document.createElement("br")); an.appendChild(el("span", "marke " + (ok ? "ja" : "nein"), ok ? "Kamera" : "nach Frist"));
       tr.append(name, el("td","num", String(e.personen)), essen, zapf, an, aktionen(e));
@@ -510,12 +516,23 @@
     if(brautpaar()){
       const b = el("button", "btn " + (stand.galerie ? "leise" : "dunkel"), stand.galerie ? "Wieder schließen" : "Galerie freigeben"); b.type = "button";
       b.addEventListener("click", async () => {
-        if(!stand.galerie && !confirm("Galerie jetzt für alle Gäste freigeben?")) return;
+        const ohne = (stand.ohneFoto || []).map(x => x.name);
+        if(!stand.galerie && !confirm((ohne.length ? "Nicht in der Galerie sein möchten: " + ohne.join(", ") + ". Habt ihr die Fotos mit ihnen gelöscht?\n\n" : "") + "Galerie jetzt für alle Gäste freigeben?")) return;
         b.disabled = true; if(await laden("galerie", { an: !stand.galerie })) toast(stand.galerie ? "Galerie freigegeben." : "Galerie geschlossen.");
       });
       sch.appendChild(b);
     } else sch.appendChild(el("span","klein","Freigeben kann nur das Brautpaar."));
     f.appendChild(sch);
+
+    // Wer auf keinen Fotos zu sehen sein möchte: vor der Freigabe durchschauen
+    const ohne = stand.ohneFoto || [];
+    if(ohne.length){
+      const b = el("div","ohne-foto"), n = el("div","namen");
+      ohne.forEach(x => n.appendChild(el("span", null, x.name)));
+      b.append(el("b", null, ohne.length === 1 ? "Diese Person möchte auf keinen Fotos in der Galerie sein:" : "Diese " + ohne.length + " Personen möchten auf keinen Fotos in der Galerie sein:"), n,
+        el("div","klein", "Schaut die Bilder vor der Freigabe durch und löscht die Fotos, auf denen sie zu sehen sind."));
+      f.appendChild(b);
+    }
 
     const liste = stand.fotos.filter(x => passt(x.name));
     if(!liste.length) return leer(f, "Noch keine Fotos. Die Kamera öffnet am 15. Mai um 18 Uhr.");
@@ -599,7 +616,7 @@
   function demoApi(was, x){
     if(!demo){
       const svg = (c, t) => "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="' + c + '"/><text x="150" y="210" font-family="sans-serif" font-size="22" fill="#fff" text-anchor="middle">' + t + '</text></svg>');
-      demo = { galerie: false, eintraege: [
+      demo = { galerie: false, ohneFoto: [{ id:"b", name:"Oma Gisela" }], eintraege: [
         { id:"a", name:"Lisa & Tom Müller", status:"zusage", personen:2, erst:"2027-01-10T10:00:00Z", zeit:"2027-02-02T18:20:00Z", essen:[{kat:"Salat",text:"Nudelsalat"},{kat:"Brot & Dips",text:"Tzatziki"}], zapfen:{z18:1,z21:2}, nachricht:"Wir freuen uns so sehr!", von:"Gast" },
         { id:"b", name:"Oma Gisela", status:"zusage", personen:1, erst:"2027-01-12T09:00:00Z", zeit:"2027-01-12T09:00:00Z", essen:[{kat:"Salat",text:"Nudelsalat"}], zapfen:{}, einspringen:true, nachricht:"", von:"Gast" },
         { id:"c", name:"Kevin Schulte", status:"zusage", personen:3, erst:"2027-04-05T20:00:00Z", zeit:"2027-04-05T20:00:00Z", essen:[{kat:"Fingerfood",text:"Frikadellen"}], zapfen:{z18:2,z19:3}, nachricht:"Bin glutenfrei unterwegs.", von:"Trauzeugen" },
@@ -613,7 +630,7 @@
     if(was === "loeschen") demo.eintraege = demo.eintraege.filter(e => e.id !== x.id);
     if(was === "fotoLoeschen") demo.fotos = demo.fotos.filter(f => f.datei !== x.datei);
     if(was === "galerie") demo.galerie = !!x.an;
-    return Promise.resolve({ ok:true, rolle:"Brautpaar", galerie: demo.galerie, ordner:"", eintraege: JSON.parse(JSON.stringify(demo.eintraege)), fotos: demo.fotos });
+    return Promise.resolve({ ok:true, rolle:"Brautpaar", galerie: demo.galerie, ohneFoto: demo.ohneFoto, ordner:"", eintraege: JSON.parse(JSON.stringify(demo.eintraege)), fotos: demo.fotos });
   }
 
   // ---------- Start ----------
