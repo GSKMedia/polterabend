@@ -18,7 +18,7 @@ window.POLTER_CONFIG = {
   anmeldenBis: "1. April 2027",
 
   // Einwegkamera (muss zu apps-script.gs passen)
-  kamera: { ab: "2027-05-15T18:00:00+02:00", bis: "2027-05-16T12:00:00+02:00", fotos: 5, stempel: "15 05 '27" },
+  kamera: { frist: "2027-04-01T23:59:59+02:00", ab: "2027-05-15T18:00:00+02:00", bis: "2027-05-16T12:00:00+02:00", fotos: 5, stempel: "15 05 '27" },
 
   // Essens-Kategorien fürs Buffet
   essen: ["Salat", "Brot & Dips", "Fingerfood", "Dessert / Kuchen", "Sonstiges"],

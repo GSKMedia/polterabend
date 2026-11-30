@@ -146,12 +146,53 @@
   .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:999px;font-weight:400;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
   .demo-hinweis{background:var(--no-soft);color:var(--no);text-align:center;padding:8px;font-size:14px;font-weight:400}
 
-  @media (max-width:900px){
-    .rahmen{padding:20px}
-    .zahlen{grid-template-columns:repeat(2,1fr)}
-    .zahlen div + div{border-left:0;padding-left:4px}
-    .leiste{flex-wrap:wrap}.suche{margin-left:0;width:100%}.suche input{width:100%}
-  }
+  /* ---------- Handy-Ansicht (gilt immer, auch am PC) ---------- */
+  .rahmen{max-width:480px;padding:18px 16px 60px}
+  header.kopf{flex-wrap:wrap;align-items:center;gap:12px}
+  .titel .script{font-size:40px}
+  .kopf .rechts{margin-left:0;width:100%;flex-wrap:wrap;gap:8px}
+  .kopf .rechts .stand{width:100%}
+  .zahlen{grid-template-columns:repeat(2,1fr)}
+  .zahlen div{padding:16px 4px 14px;border-bottom:1px solid var(--line)}
+  .zahlen div + div{border-left:0;padding-left:4px}
+  .zahlen div:nth-child(even){border-left:1px solid var(--line);padding-left:16px}
+  .zahlen div:last-child:nth-child(odd){grid-column:1/-1;border-bottom:0}
+  .zahlen b{font-size:38px}
+  .leiste{flex-direction:column;align-items:stretch;gap:12px;margin-top:18px}
+  .reiter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+  .reiter::-webkit-scrollbar{display:none}
+  .reiter button{white-space:nowrap;flex:none}
+  .suche{margin-left:0;width:100%}.suche input{width:100%}
+  .flaeche{padding:4px 16px 18px}
+  .flaeche-kopf{flex-wrap:wrap}
+  /* Tabellen als Karten */
+  table,tbody{display:block}
+  thead{display:none}
+  tbody tr{display:grid;grid-template-columns:1fr auto;padding:14px 0;border-bottom:1px solid var(--line)}
+  tbody tr:last-child{border-bottom:0}
+  tbody tr:hover td{background:none}
+  td{display:block;grid-column:1/-1;border:0;padding:3px 0}
+  td.name{grid-column:1;grid-row:1;padding-bottom:8px}
+  td.aktion{grid-column:2;grid-row:1;width:auto}
+  td.feld-zeile{display:grid;grid-template-columns:92px 1fr;gap:10px}
+  td.feld-zeile::before{content:attr(data-label);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);padding-top:3px}
+  .spalten{grid-template-columns:1fr}
+  .posten{gap:10px}
+  .schicht{grid-template-columns:1fr auto;gap:6px 12px}
+  .schicht > :nth-child(n+3){grid-column:1/-1}
+  .schicht .zeit{white-space:nowrap}
+  .nachricht{grid-template-columns:1fr;gap:4px}
+  .galerie-schalter{flex-wrap:wrap}
+  .fotos{grid-template-columns:repeat(2,1fr);gap:10px}
+  .foto{padding:6px 6px 8px}
+  .foto .unter{font-size:13px;flex-direction:column;gap:0}
+  dialog form{padding:22px 18px 20px}
+  .ess{grid-template-columns:1fr 36px}
+  .ess select{grid-column:1/-1}
+  .zapf-raster{grid-template-columns:1fr 1fr}
+  .dialog-fuss{position:sticky;bottom:0;background:var(--card);padding-top:10px}
+  .login{max-width:420px;margin:10vh 16px 0;padding:32px 22px 28px}
+  @media (min-width:452px){.login{margin:14vh auto 0}}
 </style>
 </head>
 <body>
@@ -353,6 +394,10 @@
   function tabelle(f, kopfzeile, zeilen){
     const t = el("table"), th = el("thead"), tr = el("tr");
     kopfzeile.forEach(x => tr.appendChild(el("th", null, x))); th.appendChild(tr); t.appendChild(th);
+    zeilen.forEach(z => [...z.children].forEach((td, i) => {
+      if(kopfzeile[i] && !td.classList.contains("name") && !td.classList.contains("aktion")){ td.dataset.label = kopfzeile[i]; td.classList.add("feld-zeile");
+        const w = el("div"); w.append(...td.childNodes); td.appendChild(w); }
+    }));
     const tb = el("tbody"); zeilen.forEach(z => tb.appendChild(z)); t.appendChild(tb); f.appendChild(t);
   }
   const neuBtn = () => { const b = el("button","btn leise","+ Eintrag"); b.type = "button"; b.addEventListener("click", () => bearbeiten(null)); return b; };

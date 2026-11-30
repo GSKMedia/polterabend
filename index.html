@@ -100,15 +100,14 @@
   textarea{width:100%;font:inherit;font-weight:400;font-size:17px;color:var(--ink);border:0;outline:none;resize:vertical;min-height:96px;padding:0 2px;line-height:32px;
     background:repeating-linear-gradient(transparent 0 31px,#cfc8bb 31px 32px);background-attachment:local}
   textarea:focus{background:repeating-linear-gradient(transparent 0 31px,var(--gold-dunkel) 31px 32px);background-attachment:local}
-  .namen-feld{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-bottom:1px solid #a9a296;padding:4px 0;transition:border-color .2s,box-shadow .2s;cursor:text}
-  .namen-feld:focus-within{border-bottom-color:var(--gold-dunkel);box-shadow:0 1px 0 var(--gold-dunkel)}
-  .namen-feld.ungueltig{border-bottom-color:var(--no)}
-  .namen-chips{display:contents}
-  .namen-feld input[type=text]{flex:1;min-width:150px;width:auto;border:0;box-shadow:none!important;padding:8px 2px}
-  .name-chip{display:inline-flex;align-items:center;gap:2px;background:var(--gold-soft);border-radius:999px;padding:4px 4px 4px 14px;font-weight:400;font-size:17px;line-height:1.3}
-  .name-chip button{display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--soft);cursor:pointer}
-  .name-chip button:hover{background:#e2d6bb;color:var(--ink)}
-  #name-hinweis{margin-top:8px}
+  .name-zeile{display:grid;grid-template-columns:28px 1fr 44px;gap:0 8px;align-items:end;margin-top:4px}
+  .name-zeile .nr{font-size:15px;color:var(--gold-dunkel);font-weight:400;padding-bottom:12px;text-align:right}
+  .name-zeile .weg{display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:var(--soft);cursor:pointer;border-radius:50%}
+  .name-zeile .weg:hover{background:var(--gold-soft);color:var(--ink)}
+  .name-zeile .weg[hidden]{display:grid;visibility:hidden}
+  .namen-feld.ungueltig input{border-bottom-color:var(--no)}
+  #name-plus{margin-left:36px}
+  #name-hinweis{margin-top:4px}
   .fehler-text{color:var(--no);font-size:15px;font-weight:400;margin-top:8px}
   [aria-invalid=true]{border-bottom-color:var(--no)!important}
 
@@ -147,6 +146,7 @@
   .meldung{margin-top:16px;padding:14px 16px;border-radius:4px;font-weight:400;text-align:center}
   .meldung:empty{display:none}
   .meldung.fehler{background:#f3e3e0;color:var(--no)}
+  .meldung.hinweis{background:var(--gold-soft);color:var(--ink);margin:0 0 6px}
   .demo{font-size:14px;color:var(--no);text-align:center;margin-top:12px}
 
   .bestaetigung{text-align:center}
@@ -163,12 +163,42 @@
   .kamera{margin-top:clamp(28px,6vw,40px);background:#1f1e1c;color:#f5f2ec;border-radius:6px;padding:clamp(30px,7vw,44px) clamp(22px,6vw,40px);text-align:center;box-shadow:0 18px 50px -24px rgba(0,0,0,.6)}
   .kamera h2.script{color:#d2b77a}
   .kamera p{color:#d8d2c6}
+  .kamera-teaser{margin:26px auto 0;max-width:26em;background:#1f1e1c;color:#f5f2ec;border-radius:6px;padding:26px 22px 24px;box-shadow:0 18px 40px -22px rgba(0,0,0,.55);animation:kt-rein .7s cubic-bezier(.2,.8,.2,1) both .25s}
+  .kamera-teaser .kt-icon{width:46px;height:46px;color:#d2b77a}
+  .kamera-teaser .kt-titel{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#d2b77a;margin-top:8px;font-weight:400}
+  .kamera-teaser .film{margin:14px 0 12px}
+  .kamera-teaser .kt-text{color:#d8d2c6;font-size:16px;line-height:1.55}
+  .kamera-teaser .kt-text b{color:#f5f2ec;font-weight:400}
+  @keyframes kt-rein{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.kamera-teaser{animation:none}}
   .film{display:flex;justify-content:center;gap:8px;margin:18px 0 6px}
   .film span{width:26px;height:34px;border:1.5px solid #d2b77a;border-radius:3px}
   .film span.voll{background:#d2b77a;opacity:.35}
   .film-zahl{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#d2b77a}
   .ausloeser{display:inline-grid;place-items:center;width:96px;height:96px;margin:22px auto 6px;border-radius:50%;border:2px solid #f5f2ec;background:radial-gradient(circle at 50% 45%,#ece6da 0 54%,#bdb5a6 56% 100%);cursor:pointer;transition:transform .12s}
   .ausloeser:active{transform:scale(.94)}
+  .kt-gross{font-size:20px;color:#f5f2ec!important;margin-top:6px}
+  .wer-knipst{margin:4px 0 18px}
+  .wk-titel{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#d2b77a!important;margin-bottom:10px}
+  .wk-namen{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .wk-namen button{min-height:44px;padding:8px 16px;border:1px solid #6f6a62;border-radius:999px;background:transparent;color:#f5f2ec;font:inherit;font-size:16px;cursor:pointer}
+  .wk-namen button small{color:#a9a296;margin-left:6px;font-size:13px}
+  .wk-namen button[aria-checked=true]{background:#d2b77a;border-color:#d2b77a;color:#1f1e1c}
+  .wk-namen button[aria-checked=true] small{color:#1f1e1c}
+  .teilen{margin-top:22px;padding-top:18px;border-top:1px solid #3d3a35;text-align:left}
+  .teilen .t-titel{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#d2b77a;text-align:center}
+  .teilen .t-text{font-size:15px;color:#d8d2c6;text-align:center;margin:4px 0 10px}
+  .teilen .t-zeile{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #2f2d29}
+  .teilen .t-zeile span{flex:1;color:#f5f2ec}
+  .teilen .t-zeile button{min-height:40px;padding:6px 14px;border:1px solid #d2b77a;border-radius:999px;background:transparent;color:#d2b77a;font:inherit;font-size:14px;letter-spacing:.06em;cursor:pointer;white-space:nowrap}
+  .teilen .t-zeile button:hover{background:#d2b77a;color:#1f1e1c}
+  .sucher{position:relative;width:min(100%,340px);aspect-ratio:3/4;margin:18px auto 0;border-radius:6px;overflow:hidden;background:#000;border:6px solid #2c2a27;box-shadow:inset 0 0 0 1px #444}
+  .sucher video{width:100%;height:100%;object-fit:cover;display:block}
+  .sucher.selfie video{transform:scaleX(-1)}
+  .sucher .blitz{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+  .sucher .blitz.an{animation:blitz .45s ease-out}
+  @keyframes blitz{0%{opacity:.95}100%{opacity:0}}
+  .sucher .drehen{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#f5f2ec;display:grid;place-items:center;cursor:pointer}
   .ausloeser:disabled{opacity:.35;cursor:default}
   .ausloeser svg{width:34px;height:34px;color:#1f1e1c}
   .kamera .status-zeile{min-height:26px;font-size:16px;color:#f5f2ec}
@@ -230,14 +260,31 @@
       <input type="text" id="kamera-name-feld" maxlength="60" autocomplete="name" placeholder="Name wie bei der Anmeldung" aria-label="Name wie bei der Anmeldung">
       <button class="btn" type="button" id="kamera-name-los">Film suchen</button>
     </div>
+    <div id="kamera-wartet" hidden>
+      <p class="kt-gross" id="kamera-wartet-name"></p>
+      <div class="film" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      <p id="kamera-wartet-text"></p>
+    </div>
     <div id="kamera-bereit" hidden>
+      <div class="wer-knipst" id="wer-knipst" hidden>
+        <p class="wk-titel">Wer knipst gerade?</p>
+        <div class="wk-namen" id="wk-namen" role="radiogroup" aria-label="Wer knipst gerade?"></div>
+      </div>
       <p>Fünf Bilder, kein Löschen, kein Nachgucken. Entwickelt wird nach der Feier.</p>
       <div class="film" id="film" aria-hidden="true"></div>
       <div class="film-zahl" id="film-zahl"></div>
+      <div class="sucher" id="sucher" hidden>
+        <video id="sucher-video" playsinline muted autoplay></video>
+        <div class="blitz" id="blitz"></div>
+        <button class="drehen" type="button" id="drehen" aria-label="Kamera wechseln">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9.5 12.5a3 3 0 0 1 5-1.5l.5.5M14.5 14a3 3 0 0 1-5 1.5L9 15"/><path d="M15 10.5v1.5h-1.5M9 16.5V15h1.5"/></svg>
+        </button>
+      </div>
       <button class="ausloeser" type="button" id="ausloeser" aria-label="Foto machen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>
       </button>
       <input type="file" id="kamera-datei" accept="image/*" capture="environment" hidden>
+      <div class="teilen" id="kamera-teilen" hidden></div>
     </div>
     <p class="status-zeile" id="kamera-status" role="status" aria-live="polite"></p>
     <p class="test" id="kamera-test" hidden>Testmodus fürs Brautpaar: Diese Bilder erscheinen als „Brautpaar (Test)“ im Dashboard und lassen sich dort löschen.</p>
@@ -273,13 +320,12 @@
 
     <div id="formular">
       <p class="frist">Bitte sagt uns bis zum <b data-cfg="anmeldenBis">1. April 2027</b> Bescheid.</p>
+      <div class="meldung hinweis" id="geloescht" role="status"></div>
       <form id="form" novalidate>
         <label class="feld" for="name">Euer Name</label>
-        <div class="namen-feld" id="namen-feld">
-          <span id="namen-chips" class="namen-chips"></span>
-          <input type="text" id="name" name="name" maxlength="40" autocomplete="name" placeholder="z. B. Lisa Müller" required aria-describedby="name-hinweis name-fehler">
-        </div>
-        <p class="klein" id="name-hinweis">Mehrere Personen? Nach jedem Namen ein Komma, „&amp;“ oder „und“.</p>
+        <div class="namen-feld" id="namen-feld"></div>
+        <button type="button" class="plus" id="name-plus">+ weitere Person</button>
+        <p class="klein" id="name-hinweis">Jede Person bekommt eine eigene Zeile. Ein Komma oder „und“ legt auch direkt eine neue an.</p>
         <p class="fehler-text" id="name-fehler" hidden>Bitte tragt euren Namen ein.</p>
 
         <fieldset>
@@ -326,6 +372,13 @@
       <p class="script danke" id="b-danke">Danke!</p>
       <p class="status" id="b-status"></p>
       <dl id="b-liste"></dl>
+      <div class="kamera-teaser" id="b-kamera" hidden>
+        <svg class="kt-icon" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="5" y="13" width="38" height="26" rx="3"/><path d="M14 13l3-5h10l3 5"/><circle cx="26" cy="26" r="7.5"/><circle cx="26" cy="26" r="3.5"/><rect x="9" y="17" width="6" height="4" rx="1"/></svg>
+        <p class="kt-titel">Eure Einwegkamera ist reserviert</p>
+        <div class="film" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        <p class="kt-text" id="b-kamera-text"></p>
+        <div class="teilen" id="b-teilen" hidden></div>
+      </div>
       <button class="btn" type="button" id="aendern">Eintrag ändern</button>
       <p class="klein">Ändern geht nur auf diesem Handy. Von einem anderen Gerät aus schreibt uns einfach kurz.</p>
     </div>
@@ -467,48 +520,68 @@
     const p = $("#personen"); p.value = Math.min(10, Math.max(1, (+p.value || 1) + +b.dataset.step)); personenGesetzt = true; zapfAktualisieren();
   }));
   $("#personen").addEventListener("input", () => { personenGesetzt = true; zapfAktualisieren(); });
-  // ---------- Namen: nach Komma, & oder "und" wird ein neuer Name angelegt ----------
+  // ---------- Namen: eine Zeile pro Person (Komma, & oder "und" legt auch eine neue an) ----------
   const TRENNER = /\s*(?:,|;|&|\+|\s+und\s+)\s*/i;
-  let namen = [];
+  const namenBox = $("#namen-feld");
   const namenText = l => l.length < 2 ? (l[0] || "") : l.slice(0, -1).join(", ") + " & " + l[l.length - 1];
-  const alleNamen = () => { const r = $("#name").value.trim(); return r ? namen.concat(r) : namen.slice(); };
-  function namenZeigen(){
-    const box = $("#namen-chips"); box.textContent = "";
-    namen.forEach((n, i) => {
-      const c = el("span","name-chip", n), x = el("button"); x.type = "button";
-      x.setAttribute("aria-label", n + " entfernen");
-      x.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-      x.addEventListener("click", ev => { ev.stopPropagation(); namen.splice(i, 1); namenZeigen(); personenAnpassen(); $("#name").focus(); });
-      c.appendChild(x); box.appendChild(c);
+  const namenFelder = () => [...namenBox.querySelectorAll("input")];
+  const alleNamen = () => namenFelder().map(f => f.value.trim()).filter(Boolean);
+  function namenOrdnen(){
+    const z = [...namenBox.children];
+    z.forEach((r, i) => {
+      r.querySelector(".nr").textContent = (i + 1) + ".";
+      const f = r.querySelector("input");
+      f.id = i ? "" : "name";
+      f.placeholder = i ? "Name der " + (i + 1) + ". Person" : "z. B. Lisa Müller";
+      f.setAttribute("aria-label", "Name der " + (i + 1) + ". Person");
+      r.querySelector(".weg").hidden = z.length < 2;
     });
-    $("#name").placeholder = namen.length ? "Nächster Name" : "z. B. Lisa Müller";
   }
+  function nameZeile(wert, nach){
+    const r = el("div","name-zeile"), f = document.createElement("input");
+    f.type = "text"; f.maxLength = 40; f.autocomplete = "off"; f.value = wert || "";
+    f.setAttribute("aria-describedby", "name-hinweis name-fehler");
+    const w = el("button","weg"); w.type = "button"; w.setAttribute("aria-label","Person entfernen");
+    w.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    w.addEventListener("click", () => {
+      const vorher = r.previousElementSibling || r.nextElementSibling;
+      r.remove(); namenOrdnen(); personenAnpassen();
+      if(vorher) vorher.querySelector("input").focus();
+    });
+    f.addEventListener("input", () => {
+      namenBox.classList.remove("ungueltig"); fehler("name", false);
+      if(TRENNER.test(f.value)){
+        const teile = f.value.split(TRENNER), rest = teile.pop();
+        const fertig = teile.map(t => t.trim()).filter(Boolean);
+        f.value = fertig.shift() || "";
+        let letzte = r;
+        fertig.concat([rest.replace(/^\s+/, "")]).forEach(t => { letzte = nameZeile(t, letzte).closest(".name-zeile"); });
+        const ziel = letzte.querySelector("input"); ziel.focus(); ziel.setSelectionRange(ziel.value.length, ziel.value.length);
+      }
+      personenAnpassen();
+    });
+    f.addEventListener("keydown", e => {
+      if(e.key === "Enter"){ e.preventDefault(); if(f.value.trim()) nameZeile("", r).focus(); }
+      if(e.key === "Backspace" && !f.value && namenBox.children.length > 1){ e.preventDefault(); w.click(); }
+    });
+    r.append(el("span","nr"), f, w);
+    if(nach) nach.after(r); else namenBox.appendChild(r);
+    namenOrdnen();
+    return f;
+  }
+  function namenSetzen(liste){ namenBox.textContent = ""; (liste.length ? liste : [""]).forEach(n => nameZeile(n)); }
   function personenAnpassen(){
     const n = Math.max(1, alleNamen().length), p = $("#personen");
     if(!personenGesetzt || +p.value < n){ p.value = Math.min(10, n); zapfAktualisieren(); }
   }
-  function namenUebernehmen(alles){
-    const f = $("#name"), teile = f.value.split(TRENNER);
-    const rest = alles ? "" : teile.pop();
-    teile.map(t => t.trim()).filter(t => t.length > 0).forEach(t => namen.push(t));
-    if(alles && f.value.trim()) namen.push(f.value.trim());
-    f.value = alles ? "" : rest.replace(/^\s+/, "");
-    namenZeigen();
-  }
-  $("#namen-feld").addEventListener("click", () => $("#name").focus());
-  $("#name").addEventListener("input", () => {
-    $("#namen-feld").classList.remove("ungueltig"); fehler("name", false);
-    if(TRENNER.test($("#name").value)) namenUebernehmen(false);
-    personenAnpassen();
+  $("#name-plus").addEventListener("click", () => {
+    const leer = namenFelder().find(f => !f.value.trim());
+    (leer || nameZeile("", namenBox.lastElementChild)).focus();
   });
-  $("#name").addEventListener("keydown", e => {
-    if(e.key === "Enter" && $("#name").value.trim()){ e.preventDefault(); namenUebernehmen(true); personenAnpassen(); }
-    if(e.key === "Backspace" && !$("#name").value && namen.length){ e.preventDefault(); $("#name").value = namen.pop(); namenZeigen(); personenAnpassen(); }
-  });
-  $("#name").addEventListener("blur", () => { if($("#name").value.trim() && namen.length) namenUebernehmen(true); });
+  namenSetzen([]);
 
   function formularFuellen(){
-    namen = String(eigen.name || "").split(TRENNER).map(t => t.trim()).filter(Boolean); $("#name").value = ""; namenZeigen();
+    namenSetzen(String(eigen.name || "").split(TRENNER).map(t => t.trim()).filter(Boolean));
     $(eigen.status === "absage" ? "#s-nein" : "#s-ja").checked = true;
     zusageTeil.hidden = eigen.status === "absage";
     $("#personen").value = eigen.personen || 1; personenGesetzt = true;
@@ -534,6 +607,22 @@
     }
     if(eigen.nachricht) zeile("Nachricht", eigen.nachricht);
     dl.hidden = !dl.children.length;
+    const K = C.kamera, jetzt = new Date();
+    const film = zusage && (!eigen.erst || new Date(eigen.erst) <= new Date(K.frist)) && jetzt <= new Date(K.bis);
+    $("#b-kamera").hidden = !film;
+    if(film){
+      const t = $("#b-kamera-text"); t.textContent = "";
+      if(jetzt >= new Date(K.ab)){
+        t.append("Euer Film mit ", el("b", null, K.fotos + " Bildern"), " liegt bereit. ");
+        const a = el("a", null, "Jetzt knipsen"); a.href = "#kamera"; a.style.color = "#d2b77a"; t.appendChild(a);
+      } else {
+        const mehrere = eigen.personen > 1;
+        t.append("Öffnet am Polterabend einfach wieder diese Seite. Ab ", el("b", null, "18 Uhr"), mehrere ? " hat jede Person von euch " : " habt ihr ",
+          el("b", null, K.fotos + " Bilder"), mehrere ? " auf ihrem eigenen Film." : " auf eurem Film.", " Entwickelt wird erst nach der Feier, dann bekommt ihr alle Fotos zu sehen.");
+      }
+    }
+    $("#b-teilen").hidden = true;
+    if(film && eigen.personen > 1) filmeHolen(eigen.id).then(j => teilenZeigen($("#b-teilen"), j && j.besitzer ? j.filme.slice(1) : [])).catch(() => {});
     $("#formular").hidden = true; $("#bestaetigung").hidden = false;
     if(fokus){ $("#bestaetigung").focus({preventScroll:true}); $("#anmeldung").scrollIntoView({block:"start"}); }
   }
@@ -556,12 +645,35 @@
   }
 
   async function laden(){
-    if(DEMO){ daten = demoAuswerten(demoAlle()); $("#demo").hidden = false; return zeigen(); }
+    if(DEMO){ const rows = demoAlle(); daten = demoAuswerten(rows); $("#demo").hidden = false; eigenAbgleichen(rows.find(r => r.id === eigen.id) || null); return zeigen(); }
     try{
-      const r = await fetch(C.SCRIPT_URL + "?t=" + Date.now());
+      const r = await fetch(C.SCRIPT_URL + "?t=" + Date.now() + (eigen.name ? "&id=" + encodeURIComponent(eigen.id) : ""));
       const j = await r.json();
-      if(j.ok){ daten = j.data; zeigen(); }
+      if(j.ok){ daten = j.data; if("eigen" in j) eigenAbgleichen(j.eigen); zeigen(); }
     }catch(e){ /* Liste bleibt leer, Formular funktioniert trotzdem */ }
+  }
+
+  // Stand aus der Tabelle übernehmen: Brautpaar oder Trauzeugen können Einträge im Dashboard ändern oder löschen
+  function eigenAbgleichen(s){
+    if(!eigen.name) return;
+    if(!s){
+      localStorage.removeItem(KEY);
+      eigen = { id: eigen.id, essen: [], zapfen: {} };
+      namenSetzen([]); $("#s-ja").checked = $("#s-nein").checked = false; zusageTeil.hidden = true;
+      $("#personen").value = 1; personenGesetzt = false;
+      gerichte.textContent = ""; plusText();
+      C.zapfen.forEach(x => zapfWahl[x.id] = 0);
+      $("#nachricht").value = ""; $("#senden").textContent = "Antwort senden";
+      $("#bestaetigung").hidden = true; $("#formular").hidden = false;
+      $("#geloescht").textContent ="Euer Eintrag wurde vom Brautpaar gelöscht. Falls das nicht abgesprochen war, tragt euch einfach neu ein oder schreibt uns kurz.";
+      return;
+    }
+    const neu = { name: s.name, status: s.status, personen: s.personen, essen: s.essen || [], zapfen: s.zapfen || {}, nachricht: s.nachricht || "", erst: s.erst || eigen.erst };
+    if(JSON.stringify(neu) === JSON.stringify({ name: eigen.name, status: eigen.status, personen: eigen.personen, essen: eigen.essen, zapfen: eigen.zapfen, nachricht: eigen.nachricht || "", erst: eigen.erst })) return;
+    eigen = Object.assign(eigen, neu);
+    localStorage.setItem(KEY, JSON.stringify(eigen));
+    formularFuellen();
+    if(!$("#bestaetigung").hidden) bestaetigungZeigen(false);
   }
 
   async function senden(payload){
@@ -662,6 +774,7 @@
       if(!r.ok) throw new Error(r.error || "Unbekannter Fehler");
       eigen = Object.assign(payload, { erst: r.erst || eigen.erst });
       localStorage.setItem(KEY, JSON.stringify(eigen));
+      $("#geloescht").textContent = "";
       daten = r.data; zeigen();
       btn.textContent = "Änderung speichern";
       bestaetigungZeigen(true);
@@ -674,32 +787,67 @@
   laden();
 
   // ---------- Einwegkamera ----------
-  const K = C.kamera, KAMERA_KEY = "polterabend-kamera";
+  // Jede Person einer Anmeldung hat ihren eigenen Film. Auf dem Handy der Anmeldung sind alle Filme da
+  // (Auswahl "Wer knipst gerade?"), die anderen bekommen ihren Film per Link (#film=CODE).
+  const K = C.kamera, KAMERA_KEY = "polterabend-kamera", WER_KEY = "polterabend-kamera-wer";
   const admin = JSON.parse(localStorage.getItem("polterabend-admin") || "null");
   const testModus = !!(admin && admin.rolle === "Brautpaar");
   const jetzt = new Date(), offen = jetzt >= new Date(K.ab) && jetzt <= new Date(K.bis);
-  let kameraId = localStorage.getItem(KAMERA_KEY) || (eigen.name ? eigen.id : "");
-  let uebrig = K.fotos;
+  const linkFilm = (location.hash.match(/^#film=([\w.-]+)$/) || [])[1];
+  if(linkFilm){ localStorage.setItem(KAMERA_KEY, linkFilm); history.replaceState(null, "", location.pathname + location.search); }
+  let filme = [], aktiv = 0, uebrig = K.fotos;
 
+  function werZeigen(){
+    const box = $("#wk-namen"); box.textContent = "";
+    $("#wer-knipst").hidden = filme.length < 2;
+    filme.forEach((f, i) => {
+      const b = el("button", null, f.name); b.type = "button";
+      b.setAttribute("role","radio"); b.setAttribute("aria-checked", String(i === aktiv));
+      b.appendChild(el("small", null, f.uebrig + "/" + K.fotos));
+      b.addEventListener("click", () => { aktiv = i; uebrig = f.uebrig; localStorage.setItem(WER_KEY, String(i)); werZeigen(); filmZeigen(); });
+      box.appendChild(b);
+    });
+  }
   function filmZeigen(){
     const f = $("#film"); f.textContent = "";
     for(let i = 0; i < K.fotos; i++){ const s = el("span"); if(i >= uebrig) s.className = "voll"; f.appendChild(s); }
     $("#film-zahl").textContent = uebrig > 0 ? (uebrig === 1 ? "Noch 1 Bild auf dem Film" : "Noch " + uebrig + " Bilder auf dem Film") : "Film voll. Danke fürs Knipsen!";
     $("#ausloeser").disabled = uebrig <= 0;
   }
-  function kameraBereit(){ $("#kamera-name").hidden = true; $("#kamera-bereit").hidden = false; filmZeigen(); }
+  function kameraBereit(j){
+    filme = j ? j.filme : [];
+    aktiv = j && j.besitzer ? Math.min(+localStorage.getItem(WER_KEY) || 0, filme.length - 1) : 0;
+    uebrig = filme[aktiv] ? filme[aktiv].uebrig : K.fotos;
+    $("#kamera-name").hidden = true; $("#kamera-bereit").hidden = false;
+    werZeigen(); filmZeigen();
+    teilenZeigen($("#kamera-teilen"), j && j.besitzer ? filme.slice(1) : []);
+  }
 
   async function kameraStart(){
-    if(DEMO || !(offen || testModus)) return;
+    if(!(offen || testModus)){
+      if(!linkFilm) return;
+      // Link schon vor dem Abend geöffnet: Film ist gemerkt, zeigen ab wann es losgeht
+      $("#kamera").hidden = false; $("#kamera-wartet").hidden = false;
+      try{
+        const j = await filmeHolen(linkFilm);
+        if(j){
+          $("#kamera-wartet-name").textContent = "Hallo " + j.filme[0].name + ", dein Film ist reserviert.";
+          $("#kamera-wartet-text").textContent = "Am " + C.datumText + " ab 18 Uhr öffnest du einfach diese Seite wieder. Dann hast du " + K.fotos + " Bilder. Dein Handy merkt sich den Film.";
+        } else {
+          localStorage.removeItem(KAMERA_KEY);
+          $("#kamera-wartet-name").textContent = "Dieser Film-Link gilt nicht mehr.";
+          $("#kamera-wartet-text").textContent = "Fragt bitte bei der Person nach, die euch angemeldet hat.";
+        }
+      }catch(e){ $("#kamera-wartet-text").textContent = "Dein Film ist gemerkt. Am Abend ab 18 Uhr geht es hier los."; }
+      return;
+    }
     $("#kamera").hidden = false; $("#kamera-test").hidden = !testModus;
     $("#hero-aktion").textContent = "Zur Einwegkamera"; $("#hero-aktion").href = "#kamera";
-    if(kameraId){
-      try{
-        const j = await (await fetch(C.SCRIPT_URL + "?kamera=" + encodeURIComponent(kameraId))).json();
-        if(j.ok && j.berechtigt){ uebrig = j.uebrig; return kameraBereit(); }
-      }catch(e){}
+    const quelle = linkFilm || (eigen.name ? eigen.id : "") || localStorage.getItem(KAMERA_KEY);
+    if(quelle){
+      try{ const j = await filmeHolen(quelle); if(j) return kameraBereit(j); }catch(e){}
     }
-    if(testModus) return kameraBereit();
+    if(testModus) return kameraBereit(null);
     $("#kamera-name").hidden = false;
   }
 
@@ -710,37 +858,114 @@
     try{
       const j = await (await fetch(C.SCRIPT_URL, { method:"POST", body: JSON.stringify({ aktion:"kameraName", name }) })).json();
       if(!j.ok){ st.textContent = j.error; return; }
-      kameraId = j.id; localStorage.setItem(KAMERA_KEY, kameraId); uebrig = j.uebrig;
-      st.textContent = "Gefunden, " + j.name + ". Viel Spaß beim Knipsen!"; kameraBereit();
+      localStorage.setItem(KAMERA_KEY, j.film);
+      st.textContent = "Gefunden, " + j.name + ". Viel Spaß beim Knipsen!";
+      kameraBereit({ besitzer: false, filme: [{ film: j.film, name: j.name, uebrig: j.uebrig }] });
     }catch(e){ st.textContent = "Das hat nicht geklappt. Bitte prüft eure Internetverbindung."; }
   });
 
-  $("#ausloeser").addEventListener("click", () => $("#kamera-datei").click());
+  // Filme laden: mit der ID der eigenen Anmeldung alle, mit einem Film-Code nur diesen
+  async function filmeHolen(code){
+    if(DEMO){
+      const r = (eigen.name && eigen.status === "zusage") ? eigen : null;
+      if(!r) return null;
+      const namen = String(r.name).split(TRENNER).map(t => t.trim()).filter(Boolean);
+      const alle = Array.from({ length: Math.max(1, r.personen || 1, namen.length) }, (_, n) =>
+        ({ film: n + ".demo", name: namen[n] || ("Begleitung " + (n - namen.length + 1) + " von " + namen[0]), uebrig: C.kamera.fotos }));
+      if(code === eigen.id) return { besitzer: true, filme: alle };
+      const f = alle.find(x => x.film === code);
+      return f ? { besitzer: false, filme: [f] } : null;
+    }
+    const j = await (await fetch(C.SCRIPT_URL + "?kamera=" + encodeURIComponent(code))).json();
+    return j.ok && j.berechtigt && j.filme && j.filme.length ? j : null;
+  }
+  function teilenZeigen(box, liste){
+    box.textContent = ""; box.hidden = !liste.length;
+    if(!liste.length) return;
+    box.append(el("p","t-titel","Filme für die anderen"),
+      el("p","t-text","Jede Person hat ihren eigenen Film mit " + C.kamera.fotos + " Bildern. Schickt ihnen ihren Link, dann knipsen sie am eigenen Handy."));
+    liste.forEach(f => {
+      const z = el("div","t-zeile"), b = el("button", null, "Link teilen"); b.type = "button";
+      b.setAttribute("aria-label", "Film-Link für " + f.name + " teilen");
+      b.addEventListener("click", () => filmTeilen(f, b));
+      z.append(el("span", null, f.name), b); box.appendChild(z);
+    });
+  }
+  async function filmTeilen(f, b){
+    const url = location.origin + location.pathname + "#film=" + f.film;
+    const vorname = /^Begleitung /.test(f.name) ? "" : " " + f.name.split(" ")[0];
+    const text = "Hallo" + vorname + "! Hier ist dein eigener Film für die Einwegkamera beim Polterabend von " + C.paar + ": " + C.kamera.fotos + " Bilder, am Abend ab 18 Uhr.";
+    if(navigator.share){
+      try{ await navigator.share({ title: "Deine Einwegkamera", text, url }); return; }
+      catch(e){ if(e.name === "AbortError") return; }
+    }
+    try{ await navigator.clipboard.writeText(text + " " + url); b.textContent = "Kopiert"; }
+    catch(e){ window.prompt("Link kopieren:", url); }
+    setTimeout(() => { b.textContent = "Link teilen"; }, 2200);
+  }
+
+  // Sucher direkt auf der Seite: Auslöser drücken, fertig. Kein Ansehen, kein Wiederholen.
+  // Ohne Kamerazugriff (oder wenn er abgelehnt wird) fällt es auf die Kamera-App des Handys zurück.
+  let strom = null, selfie = false, ohneSucher = !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  const video = $("#sucher-video");
+  async function sucherAn(){
+    if(strom) strom.getTracks().forEach(t => t.stop());
+    strom = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: selfie ? "user" : "environment", width: { ideal: 1920 }, height: { ideal: 1440 } } });
+    video.srcObject = strom; await video.play().catch(() => {});
+    $("#sucher").hidden = false; $("#sucher").classList.toggle("selfie", selfie);
+  }
+  function sucherAus(){ if(strom){ strom.getTracks().forEach(t => t.stop()); strom = null; } $("#sucher").hidden = true; }
+  document.addEventListener("visibilitychange", () => { if(document.hidden) sucherAus(); });
+  $("#drehen").addEventListener("click", async () => { selfie = !selfie; try{ await sucherAn(); }catch(e){ selfie = !selfie; } });
+
+  $("#ausloeser").addEventListener("click", async () => {
+    const st = $("#kamera-status");
+    if(ohneSucher) return $("#kamera-datei").click();
+    if(!strom){
+      try{ await sucherAn(); st.textContent = "Der Sucher ist an. Drückt den Auslöser, wenn alles passt."; }
+      catch(e){ ohneSucher = true; $("#kamera-datei").click(); }
+      return;
+    }
+    if(!video.videoWidth) return;
+    const c = document.createElement("canvas"); c.width = video.videoWidth; c.height = video.videoHeight;
+    const x = c.getContext("2d");
+    if(selfie){ x.translate(c.width, 0); x.scale(-1, 1); }
+    x.drawImage(video, 0, 0);
+    const b = $("#blitz"); b.classList.remove("an"); void b.offsetWidth; b.classList.add("an");
+    fotoSenden(c, c.width, c.height);
+  });
   $("#kamera-datei").addEventListener("change", async e => {
     const datei = e.target.files && e.target.files[0]; e.target.value = "";
     if(!datei) return;
+    const url = URL.createObjectURL(datei);
+    try{
+      const img = await new Promise((ok, nein) => { const i = new Image(); i.onload = () => ok(i); i.onerror = nein; i.src = url; });
+      fotoSenden(img, img.naturalWidth, img.naturalHeight);
+    }catch(err){ $("#kamera-status").textContent = "Das Bild ließ sich nicht lesen. Bitte versucht es nochmal."; }
+    finally{ URL.revokeObjectURL(url); }
+  });
+  async function fotoSenden(quelle, qw, qh){
     const st = $("#kamera-status"); $("#ausloeser").disabled = true; st.textContent = "Klick. Film wird weitergespult ...";
     try{
-      const bild = await filmLook(datei);
-      const j = await (await fetch(C.SCRIPT_URL, { method:"POST", body: JSON.stringify({ aktion:"foto", id: kameraId, key: testModus ? admin.key : undefined, bild }) })).json();
-      if(!j.ok){ st.textContent = j.error; if(j.uebrig === 0){ uebrig = 0; filmZeigen(); } return; }
-      uebrig = j.uebrig; filmZeigen();
+      const bild = filmLook(quelle, qw, qh);
+      const film = filme[aktiv] ? filme[aktiv].film : "";
+      const j = DEMO ? { ok: true, uebrig: uebrig - 1 }
+        : await (await fetch(C.SCRIPT_URL, { method:"POST", body: JSON.stringify({ aktion:"foto", film, key: testModus ? admin.key : undefined, bild }) })).json();
+      if(!j.ok){ st.textContent = j.error; if(j.uebrig === 0){ uebrig = 0; if(filme[aktiv]) filme[aktiv].uebrig = 0; werZeigen(); filmZeigen(); } return; }
+      uebrig = j.uebrig; if(filme[aktiv]) filme[aktiv].uebrig = uebrig; werZeigen(); filmZeigen();
       st.textContent = uebrig > 0 ? "Im Kasten. Entwickelt wird nach der Feier." : "Das war euer letztes Bild. Entwickelt wird nach der Feier.";
     }catch(err){ st.textContent = "Das Bild ist nicht angekommen. Bitte versucht es nochmal."; }
-    finally{ $("#ausloeser").disabled = uebrig <= 0; }
-  });
+    finally{ $("#ausloeser").disabled = uebrig <= 0; if(uebrig <= 0) sucherAus(); }
+  }
 
   // Film-Look: warm, Körnung, dunkle Ecken, Datumsstempel wie bei einer Einwegkamera
-  async function filmLook(datei){
-    const url = URL.createObjectURL(datei);
-    const img = await new Promise((ok, nein) => { const i = new Image(); i.onload = () => ok(i); i.onerror = nein; i.src = url; });
-    const max = 1600, f = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
-    const w = Math.round(img.naturalWidth * f), h = Math.round(img.naturalHeight * f);
+  function filmLook(img, qw, qh){
+    const max = 1600, f = Math.min(1, max / Math.max(qw, qh));
+    const w = Math.round(qw * f), h = Math.round(qh * f);
     const c = document.createElement("canvas"); c.width = w; c.height = h;
     const x = c.getContext("2d");
     x.filter = "sepia(.22) saturate(1.18) contrast(1.08) brightness(1.04)";
     x.drawImage(img, 0, 0, w, h); x.filter = "none";
-    URL.revokeObjectURL(url);
     x.globalCompositeOperation = "soft-light"; x.fillStyle = "rgba(255,160,80,.35)"; x.fillRect(0, 0, w, h);
     x.globalCompositeOperation = "multiply";
     const v = x.createRadialGradient(w/2, h/2, Math.min(w,h)*.35, w/2, h/2, Math.max(w,h)*.75);
