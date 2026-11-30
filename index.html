@@ -872,8 +872,28 @@
     form.scrollTop = 0;
     form.querySelector('.schritt[data-s="' + id + '"] h2').focus({ preventScroll: true });
   }
+  // Jede Person nur einmal (für Kamera und Galerie): Einzelnamen gegen alle anderen Anmeldungen
+  const nn = s => norm(s).replace(/\./g, "");
+  function doppelterName(){
+    const namen = alleNamen();
+    const zweimal = namen.find((t, i) => namen.findIndex(u => nn(u) === nn(t)) !== i);
+    if(zweimal) return "„" + zweimal + "“ steht zweimal in eurer Anmeldung. Bitte ergänzt einen Nachnamen oder Anfangsbuchstaben.";
+    const belegt = new Set();
+    daten.eintraege.filter(e => !(eigen.name && e.name === eigen.name)).forEach(e => namenListe(e.name).forEach(t => belegt.add(nn(t))));
+    const treffer = namen.find(t => belegt.has(nn(t)));
+    return treffer ? doppeltText(treffer) : "";
+  }
+  function doppeltText(t){
+    return "„" + t + "“ ist schon angemeldet. Bitte ergänzt " + (/\s/.test(t.trim()) ? "etwas, damit wir euch auseinanderhalten können, z. B. einen zweiten Vornamen." : "den Nachnamen oder einen Anfangsbuchstaben, z. B. „" + t + " K.“.");
+  }
+  function namenFehler(text){
+    const f = $("#name-fehler"); f.textContent = text; f.hidden = false; namenBox.classList.add("ungueltig");
+    const name = text.match(/^„(.+?)“/), feld = name && namenFelder().find(x => nn(x.value) === nn(name[1]));
+    (feld || $("#name")).focus();
+  }
   function pruefen(id){
-    if(id === "namen" && namenText(alleNamen()).length < 2){ namenBox.classList.add("ungueltig"); fehler("name", true); $("#name").focus(); return false; }
+    if(id === "namen" && namenText(alleNamen()).length < 2){ $("#name-fehler").textContent = "Bitte tragt euren Namen ein."; namenBox.classList.add("ungueltig"); fehler("name", true); $("#name").focus(); return false; }
+    if(id === "namen"){ const d = doppelterName(); if(d){ namenFehler(d); return false; } }
     if(id === "dabei" && !status){ fehler("status", true); return false; }
     if(id === "anpacken" && !anpacken.size){ fehler("anpacken", true); return false; }
     return true;
@@ -1089,7 +1109,8 @@
     if(DEMO){
       const rows = demoAlle();
       const i = rows.findIndex(r => r.id === payload.id);
-      if(i < 0 && rows.some(r => r.name.toLowerCase() === payload.name.toLowerCase())) return { ok:false, error:"Dieser Name ist schon eingetragen. Bitte ergänzt z. B. den Nachnamen." };
+      const treffer = namenListe(payload.name).find(t => rows.some(r => r.id !== payload.id && namenListe(r.name).some(u => nn(u) === nn(t))));
+      if(treffer) return { ok:false, doppelt: treffer, error: doppeltText(treffer) };
       const erst = i >= 0 && rows[i].erst ? rows[i].erst : new Date().toISOString();
       const row = Object.assign({}, payload, { erst, ohneFoto: i >= 0 ? rows[i].ohneFoto : undefined });
       if(i >= 0) rows[i] = row; else rows.push(row);
@@ -1184,6 +1205,7 @@
     const btn = $("#weiter"), alt = btn.textContent; btn.disabled = true; btn.textContent = "Wird gesendet ...";
     try{
       const r = await senden(payload);
+      if(!r.ok && r.doppelt){ zeigeSchritt("namen", true); namenFehler(r.error); return; }
       if(!r.ok) throw new Error(r.error || "Unbekannter Fehler");
       eigen = Object.assign(payload, { erst: r.erst || eigen.erst, ohneFoto: eigen.ohneFoto || [] });
       localStorage.setItem(KEY, JSON.stringify(eigen));
