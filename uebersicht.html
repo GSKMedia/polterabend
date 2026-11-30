@@ -111,6 +111,29 @@
   .nachricht .wer{font-weight:400}
   .nachricht p{max-width:70ch}
 
+  /* Einkauf */
+  .ek-plan{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 16px;border:1px solid var(--line2);border-radius:6px;margin:4px 0 6px}
+  .ek-plan label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+  .ek-plan input{width:76px;border:0;border-bottom:1px solid #a9a296;background:transparent;font-size:24px;font-weight:400;text-align:center;padding:2px;outline:none}
+  .ek-plan input:focus{border-bottom-color:var(--gold-dunkel)}
+  .ek-plan .info{width:100%;font-size:14px;color:var(--soft)}
+  .ek-plan .info b{color:var(--ink);font-weight:400}
+  .ek-gruppe h3{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-dunkel);padding:20px 0 8px;border-bottom:1px solid var(--line2)}
+  .ek-gruppe h3 .tag{font-size:11px;letter-spacing:.08em;padding:2px 9px;border-radius:999px;background:var(--gold-soft);color:var(--gold-dunkel)}
+  .ek-gruppe h3 .tag.gast{background:#e4ebe1;color:var(--ok)}
+  .ek-zeile{display:grid;grid-template-columns:1fr 34px 56px 66px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .ek-zeile.kopfzeile{padding:8px 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+  .ek-zeile .was{font-weight:400;line-height:1.3}
+  .ek-zeile .was small{display:block;font-weight:300;font-size:13px;color:var(--soft)}
+  .ek-zeile .zahl{text-align:right;font-weight:400}
+  .ek-zeile input{width:100%;border:1px solid var(--line2);border-radius:4px;padding:6px;text-align:right;background:#fff;font-size:16px}
+  .ek-zeile .gaeste{text-align:right;color:var(--ok);font-weight:400}
+  .ek-stand{justify-self:end;font-size:12px;padding:3px 8px;border-radius:999px;white-space:nowrap}
+  .ek-stand.fehlt{background:var(--no-soft);color:var(--no)}
+  .ek-stand.ok{background:#e4ebe1;color:var(--ok)}
+  .ek-noch{margin-top:16px;padding:12px 16px;border-radius:6px;background:var(--gold-soft);font-size:15px}
+  .ek-noch b{font-weight:400}
+
   /* Fotos */
   .ohne-foto{padding:14px 18px;border:1px solid #d9b98a;background:#fbf4e8;border-radius:6px;margin:-6px 0 18px}
   .ohne-foto b{font-weight:400}
@@ -291,6 +314,8 @@
       </div>
     </div>
     <div id="d-zusage">
+      <label class="feld" for="d-veggie">Vegetarisch (Namen, mit Komma getrennt)</label>
+      <input class="eingabe" id="d-veggie" maxlength="200" placeholder="z. B. Lisa">
       <span class="feld">Buffet</span>
       <div id="d-essen"></div>
       <button type="button" class="plus" id="d-essen-plus">+ Gericht</button>
@@ -413,7 +438,7 @@
     });
 
     const tabs = [["zusagen","Zusagen", z.length], ["absagen","Absagen", absagen().length], ["buffet","Buffet", z.reduce((s, e) => s + (e.essen || []).length, 0)],
-                  ["zapfen", GRILL.length ? "Zapfen & Grill" : "Zapfen", null], ["nachrichten","Nachrichten", stand.eintraege.filter(e => e.nachricht).length], ["fotos","Fotos", stand.fotos.length]];
+                  ["zapfen", GRILL.length ? "Zapfen & Grill" : "Zapfen", null], ["einkauf","Einkauf", null], ["nachrichten","Nachrichten", stand.eintraege.filter(e => e.nachricht).length], ["fotos","Fotos", stand.fotos.length]];
     const leiste = $("#reiter"); leiste.textContent = "";
     tabs.forEach(([id, label, anz]) => {
       const b = el("button", null, label); b.type = "button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected", String(reiter === id));
@@ -423,7 +448,7 @@
     });
 
     const f = $("#flaeche"); f.textContent = "";
-    ({ zusagen: zZusagen, absagen: zAbsagen, buffet: zBuffet, zapfen: zZapfen, nachrichten: zNachrichten, fotos: zFotos })[reiter](f);
+    ({ zusagen: zZusagen, absagen: zAbsagen, buffet: zBuffet, zapfen: zZapfen, einkauf: zEinkauf, nachrichten: zNachrichten, fotos: zFotos })[reiter](f);
   }
 
   function kopf(f, titel, rechts){
@@ -459,6 +484,7 @@
       if(e.einspringen) zapf.appendChild(el("div","marke ja","hilft beim Zapfen aus"));
       GRILL.filter(s => (e.zapfen || {})[s.id]).forEach(s => { if(zapf.firstChild && zapf.firstChild.className === "klein") zapf.firstChild.remove(); zapf.appendChild(el("div", null, "Grill " + s.label + " · " + e.zapfen[s.id])); });
       if(e.grillHilfe){ if(zapf.firstChild && zapf.firstChild.className === "klein") zapf.firstChild.remove(); zapf.appendChild(el("div","marke ja","hilft am Grill aus")); }
+      if((e.veggie || []).length) name.appendChild(el("div","marke ja","Veggie: " + e.veggie.join(", ")));
       const keinFoto = (stand.ohneFoto || []).filter(x => x.id === e.id).map(x => x.name);
       if(keinFoto.length) name.appendChild(el("div","marke nein", "nicht in Galerie: " + keinFoto.join(", ")));
       const an = el("td","num"); an.append(datum(e.erst));
@@ -466,6 +492,72 @@
       tr.append(name, el("td","num", String(e.personen)), essen, zapf, an, aktionen(e));
       return tr;
     }));
+  }
+
+  // ---------- Einkaufsplan: Vorschlag nach Gästezahl, "Haben" tragen Brautpaar oder Trauzeugen ein ----------
+  const EK = C.einkauf || { planPersonen: 100, veggieStart: 0.15, gruppen: [] };
+  let ekTimer = null;
+  function ekSpeichern(){
+    clearTimeout(ekTimer);
+    ekTimer = setTimeout(async () => {
+      try{
+        const j = await api("einkauf", { personen: stand.einkauf.personen, haben: stand.einkauf.haben });
+        if(!j.ok) throw new Error(j.error);
+        stand.einkauf = j.einkauf || stand.einkauf; toast("Einkaufsplan gespeichert.");
+      }catch(e){ toast("Speichern hat nicht geklappt. Bitte nochmal versuchen."); }
+    }, 700);
+  }
+  function zEinkauf(f){
+    stand.einkauf = stand.einkauf || {}; stand.einkauf.haben = stand.einkauf.haben || {};
+    kopf(f, "Einkaufsplan");
+    const z = zusagen(), zugesagt = z.reduce((n, e) => n + (+e.personen || 0), 0);
+    const veggies = z.reduce((n, e) => n + (e.veggie || []).length, 0);
+    const plan = +stand.einkauf.personen || EK.planPersonen;
+    const personen = Math.max(plan, zugesagt);
+    const ausZusagen = zugesagt >= 20, quote = ausZusagen ? veggies / zugesagt : EK.veggieStart;
+    const veg = Math.round(personen * quote), fleisch = personen - veg;
+
+    const box = el("div","ek-plan"), lab = el("label", null, "Wir planen mit"), inp = el("input");
+    lab.htmlFor = inp.id = "ek-personen"; inp.type = "number"; inp.min = 10; inp.max = 500; inp.value = plan; inp.inputMode = "numeric";
+    inp.addEventListener("change", () => { stand.einkauf.personen = Math.max(10, Math.min(500, Math.round(+inp.value || EK.planPersonen))); ekSpeichern(); zeichnen(); });
+    const info = el("p","info");
+    info.append("Zugesagt bisher ", el("b", null, zugesagt + " Personen"), ", davon ", el("b", null, veggies + " vegetarisch"), ". ",
+      "Gerechnet wird mit ", el("b", null, personen + " Personen"), " und ", el("b", null, Math.round(quote * 100) + " % Veggies"),
+      ausZusagen ? " (Anteil aus den Zusagen)." : " (Schätzung, bis 20 Personen zugesagt haben).");
+    box.append(lab, inp, el("span", null, "Personen"), info); f.appendChild(box);
+
+    const bedarf = p => Math.max(1, Math.ceil((p.fuer === "fleisch" ? fleisch : p.fuer === "veggie" ? veg : personen) * p.proPerson));
+    const gastBringt = kat => z.reduce((n, e) => n + (e.essen || []).filter(g => g.kat === kat).length, 0);
+    const noch = [];
+    EK.gruppen.forEach(g => {
+      const gast = g.wer === "gast", w = el("div","ek-gruppe"), h = el("h3", null, g.name);
+      h.appendChild(el("span", "tag" + (gast ? " gast" : ""), gast ? "bringen die Gäste" : "besorgen wir"));
+      w.appendChild(h);
+      const kz = el("div","ek-zeile kopfzeile"); kz.append(el("span", null, "Posten"), el("span","zahl","Plan"), el("span","zahl", gast ? "Gäste" : "Haben"), el("span","zahl","Stand")); w.appendChild(kz);
+      g.posten.forEach(p => {
+        const soll = bedarf(p), r = el("div","ek-zeile"), was = el("div","was", p.name);
+        was.appendChild(el("small", null, p.einheit + " · " + p.faust));
+        const st = el("span","ek-stand");
+        const stand_ = hat => { const fehlt = soll - hat; st.className = "ek-stand " + (fehlt > 0 ? "fehlt" : "ok"); st.textContent = fehlt > 0 ? "fehlt " + fehlt : "passt"; return fehlt; };
+        r.append(was, el("span","zahl num", String(soll)));
+        if(gast){
+          const n = gastBringt(p.kat); r.append(el("span","gaeste num", String(n)));
+          const fehlt = stand_(n); if(fehlt > 0) noch.push(fehlt + " × " + p.name + " (Gäste)");
+        } else {
+          const i = el("input","num"); i.type = "number"; i.min = 0; i.max = 9999; i.inputMode = "numeric"; i.value = stand.einkauf.haben[p.id] || 0;
+          i.setAttribute("aria-label", p.name + ": schon besorgt (" + p.einheit + ")");
+          i.addEventListener("input", () => { stand.einkauf.haben[p.id] = Math.max(0, Math.round(+i.value || 0)); stand_(stand.einkauf.haben[p.id]); ekSpeichern(); });
+          r.append(i);
+          const fehlt = stand_(stand.einkauf.haben[p.id] || 0); if(fehlt > 0) noch.push(fehlt + " × " + p.name + " (" + p.einheit + ")");
+        }
+        r.appendChild(st); w.appendChild(r);
+      });
+      f.appendChild(w);
+    });
+    const n = el("p","ek-noch");
+    if(noch.length){ n.append(el("b", null, "Noch offen: "), noch.join(", ")); } else n.textContent = "Alles beisammen. Prost!";
+    f.appendChild(n);
+    f.appendChild(el("p","klein","Mengen sind Faustregeln für einen langen Abend. Veggie-Würstchen und Grillkäse rechnet der Plan für die vegetarischen Gäste, Nacken und Würstchen nur für die übrigen."));
   }
 
   function zAbsagen(f){
@@ -670,6 +762,7 @@
     $("#d-einspringen").checked = !!(e && e.einspringen);
     $("#d-grill-hilfe").checked = !!(e && e.grillHilfe);
     $("#d-nachricht").value = e ? e.nachricht || "" : "";
+    $("#d-veggie").value = e && e.veggie ? e.veggie.join(", ") : "";
     $("#d-zusage").hidden = $("#d-status").value !== "zusage";
     $("#dlg-fehler").textContent = "";
     dlg.showModal(); $("#d-name").focus();
@@ -684,7 +777,8 @@
       id: aktuell ? aktuell.id : "dash-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
       name, status: $("#d-status").value, personen: +$("#d-personen").value || 1,
       essen: [...$("#d-essen").children].map(r => ({ kat: r.querySelector("select").value, text: r.querySelector("input").value.trim() })),
-      zapfen, einspringen: $("#d-einspringen").checked, grillHilfe: $("#d-grill-hilfe").checked, nachricht: $("#d-nachricht").value.trim()
+      zapfen, einspringen: $("#d-einspringen").checked, grillHilfe: $("#d-grill-hilfe").checked, nachricht: $("#d-nachricht").value.trim(),
+      veggie: $("#d-veggie").value.split(/\s*[,;]\s*/).map(t => t.trim()).filter(Boolean)
     };
     const b = $("#dlg-speichern"); b.disabled = true;
     try{
@@ -706,7 +800,7 @@
     if(!demo){
       const svg = (c, t) => "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="' + c + '"/><text x="150" y="210" font-family="sans-serif" font-size="22" fill="#fff" text-anchor="middle">' + t + '</text></svg>');
       demo = { galerie: false, ohneFoto: [{ id:"b", name:"Oma Gisela" }], eintraege: [
-        { id:"a", name:"Lisa & Tom Müller", status:"zusage", personen:2, erst:"2027-01-10T10:00:00Z", zeit:"2027-02-02T18:20:00Z", essen:[{kat:"Salat",text:"Nudelsalat"},{kat:"Brot & Dips",text:"Tzatziki"}], zapfen:{z18:1,z21:2}, nachricht:"Wir freuen uns so sehr!", von:"Gast" },
+        { id:"a", name:"Lisa & Tom Müller", status:"zusage", personen:2, erst:"2027-01-10T10:00:00Z", zeit:"2027-02-02T18:20:00Z", essen:[{kat:"Salat",text:"Nudelsalat"},{kat:"Dips",text:"Tzatziki"}], zapfen:{z18:1,z21:2}, veggie:["Lisa"], nachricht:"Wir freuen uns so sehr!", von:"Gast" },
         { id:"b", name:"Oma Gisela", status:"zusage", personen:1, erst:"2027-01-12T09:00:00Z", zeit:"2027-01-12T09:00:00Z", essen:[{kat:"Salat",text:"Nudelsalat"}], zapfen:{}, einspringen:true, nachricht:"", von:"Gast" },
         { id:"c", name:"Kevin Schulte", status:"zusage", personen:3, erst:"2027-04-05T20:00:00Z", zeit:"2027-04-05T20:00:00Z", essen:[{kat:"Fingerfood",text:"Frikadellen"}], zapfen:{z18:2,z19:3,g19:1}, grillHilfe:true, nachricht:"Bin glutenfrei unterwegs.", von:"Trauzeugen" },
         { id:"d", name:"Familie Brandt", status:"absage", personen:0, erst:"2027-02-01T12:00:00Z", zeit:"2027-02-01T12:00:00Z", essen:[], zapfen:{}, nachricht:"Leider im Urlaub, feiert schön!", von:"Gast" }
@@ -719,8 +813,9 @@
     if(was === "loeschen") demo.eintraege = demo.eintraege.filter(e => e.id !== x.id);
     if(was === "fotoLoeschen") demo.fotos = demo.fotos.filter(f => f.datei !== x.datei);
     if(was === "galerie") demo.galerie = !!x.an;
+    if(was === "einkauf") demo.einkauf = { personen: x.personen, haben: Object.assign({}, x.haben) };
     if(was === "fotoSichtbar") demo.fotos.forEach(f => { if(f.datei === x.datei) f.versteckt = !!x.aus; });
-    return Promise.resolve({ ok:true, rolle:"Brautpaar", galerie: demo.galerie, ohneFoto: demo.ohneFoto, ordner:"", eintraege: JSON.parse(JSON.stringify(demo.eintraege)), fotos: demo.fotos });
+    return Promise.resolve({ ok:true, rolle:"Brautpaar", galerie: demo.galerie, ohneFoto: demo.ohneFoto, ordner:"", eintraege: JSON.parse(JSON.stringify(demo.eintraege)), fotos: demo.fotos, einkauf: JSON.parse(JSON.stringify(demo.einkauf || { haben: { bier: 1, korn: 2 } })) });
   }
 
   // ---------- Start ----------
